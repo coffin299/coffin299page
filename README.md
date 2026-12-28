@@ -118,3 +118,13 @@ npx serve .
 このプロジェクトは [MIT License](LICENSE) のもとで公開されています。
 
 待機モーションは、専用に用意したポーズを整え、呼吸と重心移動を加えたループを使用しています。About では、上から見下ろすカメラへ目線を向けたピースのポーズを表示します。Skills では、片手を前へ差し出すポーズを表示します。Works では、手のひらを上に向けて作品を紹介するポーズを表示します。Archive では、あごに手を添えて考え込むポーズを表示します。Contact では、両手を差し出して迎えるポーズと「ほほえみ」の表情を表示します。それ以外のアバターのモーションには [KinemIQ Free Animation Pack](https://kinemiq.app/free-game-animations/)（[Quaternius](https://quaternius.com) Universal Animation Library、CC0 1.0）を使用しています。
+
+### 非公開 GLB の直接プレビュー
+
+ローカルのリポジトリ直下に `private-assets/avatar.glb` または
+`private-assets/ash-avatar.glb` を置くと、3Dステージが直接読み込みます
+（前者を優先）。元のテクスチャとスキニングを維持し、材質名から
+既存のトゥーンシェーダーを選択します。変換済み rig は不要です。
+直接読み込みでは GLB 内の同名アニメーション・モーフのみ利用します。
+失敗時は従来の変換済みモデル、さらに静止画へフォールバックします。
+GLB は公開せず、ローカル HTTP サーバーで確認してください。

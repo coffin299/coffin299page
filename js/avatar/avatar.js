@@ -8,6 +8,7 @@ import { createSprings } from "./springs.js";
 const FADE = 0.35;
 
 export function createAvatar(loaded) {
+    if (loaded.direct) return createDirectAvatar(loaded);
     const { rig, root, groups } = loaded;
     const holder = new THREE.Group();
     const body = new THREE.Group();
@@ -243,5 +244,68 @@ export function createAvatar(loaded) {
             holder.updateMatrixWorld(true);
             springs.reset();
         }
+    };
+}
+
+// Raw GLB uses its own bind pose and embedded clips, not packed-rig coordinates.
+function createDirectAvatar({ root, animations }) {
+    const holder = new THREE.Group();
+    holder.add(root);
+    root.rotation.y += Math.PI;
+    holder.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(root);
+    const center = bounds.getCenter(new THREE.Vector3());
+    root.position.x -= center.x;
+    root.position.y -= bounds.min.y;
+    root.position.z -= center.z;
+    let head;
+    root.traverse((node) => {
+        if (!head && node.isBone && /(?:^|[:_.])head$/i.test(node.name)) head = node;
+    });
+    if (!head) {
+        head = new THREE.Object3D();
+        head.position.y = (bounds.max.y - bounds.min.y) * 0.88;
+        holder.add(head);
+    }
+    const mixer = new THREE.AnimationMixer(root);
+    let current;
+    let loop = "idle";
+    const find = (name) => animations.find((clip) => clip.name.toLowerCase() === name.toLowerCase());
+    function play(name, once = false) {
+        const clip = find(name);
+        if (!clip) return;
+        const next = mixer.clipAction(clip);
+        if (next === current && !once) return;
+        if (current && current !== next) current.fadeOut(0.25);
+        next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);
+        next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+        next.clampWhenFinished = once;
+        next.fadeIn(0.25).play();
+        current = next;
+    }
+    mixer.addEventListener("finished", () => play(loop));
+    const activeMorphs = new Map();
+    function face(name) {
+        for (const [mesh, index] of activeMorphs) mesh.morphTargetInfluences[index] = 0;
+        activeMorphs.clear();
+        root.traverse((mesh) => {
+            if (!mesh.morphTargetDictionary) return;
+            for (const [key, index] of Object.entries(mesh.morphTargetDictionary)) {
+                if (key.toLowerCase() === name.toLowerCase()) {
+                    mesh.morphTargetInfluences[index] = 1;
+                    activeMorphs.set(mesh, index);
+                }
+            }
+        });
+    }
+    return {
+        object: holder, head,
+        update: (dt) => mixer.update(dt),
+        setLoop(name) { loop = find(name) ? name : "idle"; play(loop); },
+        play(name) { play(name, true); },
+        stop() { mixer.stopAllAction(); current = null; play(loop); },
+        setFace: face, flashFace: face,
+        lookAt() {}, gazeAt() {},
+        snap() { mixer.update(0); holder.updateMatrixWorld(true); }
     };
 }

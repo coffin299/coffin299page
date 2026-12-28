@@ -95,7 +95,12 @@ function toonMaterial(source, entry, gradient, face) {
         material.emissive.copy(source.emissive);
     }
     // 目以外の顔は陰影を控えめにする
-    restoreGeometry(material, entry, false, face && entry.k !== 4);
+    if (entry.m && entry.n) {
+        restoreGeometry(material, entry, false, face && entry.k !== 4);
+    } else {
+        material.onBeforeCompile = (shader) => applyShading(shader, entry.k || 0, face && entry.k !== 4);
+        material.customProgramCacheKey = () => "direct-toon";
+    }
     return material;
 }
 
@@ -114,7 +119,69 @@ function outlineFor(mesh, entry) {
     return shell;
 }
 
+function surfaceKind(name) {
+    if (/eye|iris|pupil|lash|eyebrow/i.test(name)) return 4;
+    if (/fur|tail|fluff/i.test(name)) return 5;
+    if (/hair|bang/i.test(name)) return 1;
+    if (/skin|face|body/i.test(name)) return 2;
+    if (/metal|buckle|jewel/i.test(name)) return 3;
+    return 0;
+}
+
+async function loadDirect(renderer, onProgress) {
+    const ktx2 = new KTX2Loader().setTranscoderPath(BASIS_PATH).detectSupport(renderer);
+    const loader = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
+    let gltf;
+    try {
+        for (const name of ["avatar.glb", "ash-avatar.glb"]) {
+            try {
+                gltf = await loader.loadAsync(new URL("../../private-assets/" + name, import.meta.url).href,
+                    (event) => { if (event.total) onProgress(event.loaded / event.total * 0.9); });
+                break;
+            } catch (error) {
+                if (name === "ash-avatar.glb") throw error;
+            }
+        }
+    } finally {
+        ktx2.dispose();
+    }
+    const gradient = gradientMap();
+    const faceGradient = gradientMap(215, 238);
+    const originals = new Set();
+    const retained = new Set();
+    gltf.scene.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const convert = (source) => {
+            originals.add(source);
+            const name = source.name + " " + mesh.name;
+            const kind = surfaceKind(name);
+            const face = kind === 2 && /face/i.test(name);
+            const material = toonMaterial(source, { k: kind }, face ? faceGradient : gradient, face);
+            material.alphaTest = source.alphaTest;
+            material.depthWrite = source.depthWrite;
+            for (const value of Object.values(material)) if (value?.isTexture) retained.add(value);
+            return material;
+        };
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material);
+        mesh.frustumCulled = false;
+    });
+    const unused = new Set();
+    for (const material of originals) {
+        for (const value of Object.values(material)) if (value?.isTexture && !retained.has(value)) unused.add(value);
+        material.dispose();
+    }
+    unused.forEach((texture) => texture.dispose());
+    onProgress(1);
+    return { root: gltf.scene, animations: gltf.animations, gradients: [gradient, faceGradient], direct: true };
+}
+
 export async function loadAvatar(renderer, onProgress) {
+    try {
+        return await loadDirect(renderer, onProgress);
+    } catch (error) {
+        console.info("Direct GLB unavailable; trying packed avatar", error);
+    }
+
     const rig = (await import("./rig.gen.js")).default;
     const data = await unpack(rig, (value) => onProgress(value * 0.9));
     const ktx2 = new KTX2Loader().setTranscoderPath(BASIS_PATH).detectSupport(renderer);
@@ -163,12 +230,12 @@ export function disposeAvatar(avatar) {
             return;
         }
         object.geometry.dispose();
-        for (const value of [object.material.map, object.material.emissiveMap]) {
-            if (value) {
-                textures.add(value);
+        for (const material of [object.material].flat()) {
+            for (const value of Object.values(material)) {
+                if (value?.isTexture) textures.add(value);
             }
+            material.dispose();
         }
-        object.material.dispose();
         if (object.skeleton) {
             object.skeleton.dispose();
         }
