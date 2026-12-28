@@ -9,7 +9,7 @@
 
 ## コンセプト
 
-深海の図書館を背景に、AIを使った開発、Discord Bot、3DCG、バーチャルワールドの記録をガラスのUIでたどります。奥の図書室と階段に座る人物は別レイヤで視差し、背景の絵が主役です。ナビゲーションとカードだけを半透明にしています。
+AIを使った開発、Discord Bot、3DCG、バーチャルワールドの記録をガラスのUIでたどります。トップページは3Dの水族館で、アバターがセクションごとに案内します。下層ページは深海の図書館を背景に、奥の図書室と階段に座る人物を別レイヤで視差させます。ナビゲーションとカードだけを半透明にしています。
 
 ---
 
@@ -17,9 +17,14 @@
 
 *   **レスポンシブ**: PC とスマートフォン
 *   **Liquid Glass**: ナビ、ボタン、カードは半透明のガラス
-*   **水中の演出**: WebGPU のコンピュートとポストプロセス。使えない環境では WebGL。どちらも失敗した場合、または動きを減らす設定では `assets/background.png` の静止画
-*   **ロード画面**: 水色の水面で `assets/loading1.png` と `loading2.png` を交互に出し、その場で歩く。WebGPU（使えなければ WebGL）と最初の描画が終わるまで表示し、失敗時と Still ではすぐ閉じる
-*   **二層の背景**: `background_parallax.png` が奥、`background_avator.png` が階段の上。腰は絵の段に固定する。窓を狭めると人物は段に付いたまま画面内へ縮み、スマホは大きく見切れてよい
+*   **3Dステージ（トップ）**: アバターと手続き生成の水族館を同じ WebGL シーンで描き、アバターは海底に立つ。セクションごとにモーション、表情、カメラ、水深が変わる
+*   **シェーダー（トップ）**: アバターは布、髪、肌、光沢、目、毛皮ごとに陰影、リムライト、ハイライトを変える。背景は水面の揺らぎ、遠景の岩礁、砂紋と光の網目、岩の苔、深海の発光を描く。高品質時はブルームと周辺減光を掛ける
+*   **スナップ移動（トップ）**: 1セクションを1画面で表示する。ホイール、上下キー、PageUp/Down、Home/End、縦スワイプで移動し、本文が長い場合はパネル内を先にスクロールする
+*   **アバター操作（トップ）**: ドラッグで回転、Ctrl+ホイールかピンチでズーム、左右キーで1周回転、タップで反応。表情とモーションを切り替えられる。細い輪郭線は目を除いた顔の肌にだけ付く
+*   **静止表示（トップ）**: Still と動きを減らす設定では通常スクロールと静止画 `assets/figure.png` になる。3D表示やアバターの読み込みに失敗した場合も静止画を出す
+*   **水中の演出（下層）**: WebGPU のコンピュートとポストプロセス。使えない環境では WebGL。どちらも失敗した場合、または動きを減らす設定では `assets/background.png` の静止画
+*   **ロード画面**: 水色の水面で `assets/loading1.png` と `loading2.png` を交互に出し、その場で歩く。描画の準備が終わるまで表示し、失敗時と Still ではすぐ閉じる
+*   **二層の背景（下層）**: `background_parallax.png` が奥、`background_avator.png` が階段の上。腰は絵の段に固定する。窓を狭めると人物は段に付いたまま画面内へ縮み、スマホは大きく見切れてよい
 *   **品質切替**: ナビの Auto / Low / Still。Low は粒子数、解像度、コンピュート間隔を落とす
 *   **GitHub Pages**: Actions による自動デプロイ、カスタムドメイン `coffin299.net`
 *   **クリーンURL**: `/` `/pages/about/` `/pages/portfolios/` `/pages/contact/`
@@ -33,7 +38,8 @@
 *   **HTML5**
 *   **CSS3**（Custom Properties、Flexbox / Grid、backdrop-filter）
 *   **JavaScript (ES6+)**: 品質切替、Intersection Observer、Three.js
-*   **Three.js r180**: WebGPURenderer、TSL、GPU コンピュート、描画結果のノード合成。CDN と import map から読み込む。WebGL では同じ系統のシェーダに縮退する
+*   **Three.js r180（トップ）**: WebGLRenderer、GLTFLoader、KTX2、meshopt、独自トゥーンシェーダー、ポストエフェクト
+*   **Three.js r180（下層）**: WebGPURenderer、TSL、GPU コンピュート、描画結果のノード合成。CDN と import map から読み込む。WebGL では同じ系統のシェーダに縮退する
 *   **Font Awesome**
 *   **GitHub Pages**
 
@@ -43,12 +49,33 @@
 
 | パス | 内容 |
 | --- | --- |
-| `/` | ヒーロー、About、作品、連絡先を縦にたどる |
+| `/` | Hero、About、Skills、Works、Archive、Contact をスナップでたどる |
 | `/pages/about/` | プロフィールとスキル |
 | `/pages/portfolios/` | 作品の全文。メインは VRCast |
 | `/pages/contact/` | GitHub / X / Discord / BOOTH |
 
 BOOTH: <https://coffin299.booth.pm/>
+
+---
+
+## 3Dステージ
+
+| ファイル | 役割 |
+| --- | --- |
+| `js/stage.js` | レンダラー、入力、品質切替、失敗時の処理 |
+| `js/snap.js` | セクション移動とURLハッシュ |
+| `js/avatar/sections.js` | ハッシュごとのカメラ、モーション、表情、水深、セリフ。プロフィール表示もここ |
+| `js/avatar/motions.js` / `clips.gen.js` | モーションの再生設定と変換済みデータ |
+| `js/avatar/avatar.js` / `springs.js` | アバター制御と控えめな揺れもの |
+| `js/avatar/camera.js` / `ui.js` | カメラとHUD |
+| `js/avatar/shading.js` | アバターの質感ごとの陰影 |
+| `js/aquarium/` | 水族館の背景 |
+| `js/shaders.js` / `js/post.js` | 共有のGLSL部品とポストエフェクト |
+| `styles/avatar.css` | ステージのレイアウト |
+
+セクションを増やすときは、`index.html` に `.stage-section` を足し、`js/avatar/sections.js` の `SECTIONS` に同じIDの設定を追加します。旧ハッシュ `#home` と `#portfolios` はそれぞれ `#hero` と `#works` へ移ります。
+
+アバターの元データと変換ツールは `private-assets/` に置き、Git の管理外にしています。`.githooks/pre-commit` と `.github/workflows/guard-assets.yml` がモデルファイルの混入を止めます。公開用の生成物（`assets/q/`、`js/avatar/rig.gen.js`、`assets/figure.png`）も公開判断まで `.gitignore` に入れています。
 
 ---
 
@@ -87,3 +114,5 @@ npx serve .
 ## ライセンス
 
 このプロジェクトは [MIT License](LICENSE) のもとで公開されています。
+
+待機モーションは、専用に用意したポーズを整え、呼吸と重心移動を加えたループを使用しています。About では、上から見下ろすカメラへ目線を向けたピースのポーズを表示します。Skills では、片手を前へ差し出すポーズを表示します。Works では、手のひらを上に向けて作品を紹介するポーズを表示します。Archive では、あごに手を添えて考え込むポーズを表示します。Contact では、両手を差し出して迎えるポーズと「ほほえみ」の表情を表示します。それ以外のアバターのモーションには [KinemIQ Free Animation Pack](https://kinemiq.app/free-game-animations/)（[Quaternius](https://quaternius.com) Universal Animation Library、CC0 1.0）を使用しています。

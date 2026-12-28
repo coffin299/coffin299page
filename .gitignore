@@ -1,0 +1,16 @@
+# 非公開のマスター素材と変換ツール
+private-assets/
+node_modules/
+
+# 素のモデルファイルは公開しない
+*.glb
+*.gltf
+*.vrm
+*.fbx
+*.vrcaster
+*.bundle
+
+# 公開判断までは生成物もコミットしない
+assets/q/
+js/avatar/rig.gen.js
+assets/figure.png

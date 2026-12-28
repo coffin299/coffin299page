@@ -34,13 +34,10 @@
     <meta name="twitter:creator" content="@coffin299">
     <meta name="twitter:site" content="@coffin299">
     <link rel="canonical" href="https://coffin299.net/">
-    <link rel="preload" as="image" href="assets/background.png">
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
-            "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
-            "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
         }
     }
@@ -85,9 +82,10 @@
     <link rel="stylesheet" href="styles/about.css?v=2">
     <link rel="stylesheet" href="styles/portfolios.css?v=31">
     <link rel="stylesheet" href="styles/contact.css">
+    <link rel="stylesheet" href="styles/avatar.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
-<body data-page="home">
+<body data-page="home" class="stage-page">
     <div class="dive-loader" id="dive-loader" role="status" aria-live="polite" aria-busy="true">
         <div class="dive-glow" aria-hidden="true"></div>
         <div class="dive-bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -100,20 +98,21 @@
             <p class="dive-line"><span id="dive-status">水面をくぐっています</span><span class="dive-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
         </div>
     </div>
-    <a class="skip-link" href="#home">本文へ</a>
-    <div class="world" data-photo="assets/background.png" data-room="assets/background_parallax.png" data-avatar="assets/background_avator.png?v=2">
-        <div class="world-photo" style="background-image: url('assets/background.png')"></div>
-        <canvas id="world-canvas" class="world-canvas"></canvas>
-        <div class="world-scrim"></div>
-        <div class="world-surface" id="world-surface"></div>
+    <a class="skip-link" href="#hero">本文へ</a>
+    <div class="world stage-world">
+        <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
+        <img class="stage-figure" id="stage-figure" src="assets/figure.png" alt="" aria-hidden="true">
+        <div class="stage-vignette" aria-hidden="true"></div>
     </div>
     <header class="nav-float glass">
-        <a class="wordmark" href="#home">coffin<span>299</span></a>
+        <a class="wordmark" href="#hero">coffin<span>299</span></a>
         <nav aria-label="メインナビ">
             <ul class="nav-links">
-                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#hero" class="nav-link">Home</a></li>
                 <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#portfolios" class="nav-link">Portfolios</a></li>
+                <li><a href="#skills" class="nav-link">Skills</a></li>
+                <li><a href="#works" class="nav-link">Works</a></li>
+                <li><a href="#archive" class="nav-link">Archive</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
         </nav>
@@ -126,19 +125,20 @@
         </div>
     </header>
     <main>
-        <section class="hero" id="home" aria-label="ヒーロー">
-            <div class="hero-copy">
+        <section class="hero stage-section" id="hero" aria-label="ヒーロー">
+            <div class="hero-copy stage-panel">
                 <h1>Let's melt our coding skills and brains with AI！</h1>
                 <p class="lede">AI-assisted development / 3D &amp; Virtual Worlds</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#portfolios">Explore Works</a>
+                    <a class="btn btn-primary" href="#works">Explore Works</a>
                     <a class="btn btn-ghost" href="#about">About Me</a>
                 </div>
+                <div class="nameplate glass" id="nameplate"></div>
             </div>
         </section>
 
-        <section class="band" id="about" aria-label="About">
-            <div class="band-inner stack-gap">
+        <section class="band stage-section" id="about" aria-label="About">
+            <div class="band-inner stack-gap stage-panel">
                 <header class="section-heading" data-reveal>
                     <p class="section-kicker">About</p>
                     <h2>coffin299</h2>
@@ -165,6 +165,15 @@
                     <article class="focus-card glass"><span>04</span><h3>VRChat / Virtual Worlds</h3><p>仮想空間のアバターと、その場で届く表現を探しています。</p></article>
                     <article class="focus-card glass"><span>05</span><h3>Open Source Projects</h3><p>作ったものはGitHubで公開し、記録として残しています。</p></article>
                 </div>
+            </div>
+        </section>
+
+        <section class="band stage-section" id="skills" aria-label="Skills">
+            <div class="band-inner stack-gap stage-panel">
+                <header class="section-heading" data-reveal>
+                    <p class="section-kicker">Skills</p>
+                    <h2>Toolbox</h2>
+                </header>
                 <div class="skills-grid" data-reveal>
                     <article class="skill-category glass"><h3 class="category-title">プログラミング</h3><div class="skill-tags"><span class="skill-tag">Java</span><span class="skill-tag">C#</span><span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span></div></article>
                     <article class="skill-category glass"><h3 class="category-title">3DCG</h3><div class="skill-tags"><span class="skill-tag">MMD</span><span class="skill-tag">Unity</span></div></article>
@@ -178,8 +187,8 @@
             </div>
         </section>
 
-        <section class="band" id="portfolios" aria-label="Portfolios">
-            <div class="band-inner">
+        <section class="band stage-section" id="works" aria-label="Works">
+            <div class="band-inner stage-panel">
                 <header class="section-heading" data-reveal>
                     <p class="section-kicker">Portfolios</p>
                     <h2>Selected work</h2>
@@ -232,8 +241,16 @@
                         </div>
                     </article>
                 </div>
-                <div class="archive-block" id="archive">
-                    <h3 class="section-title">Archive</h3>
+            </div>
+        </section>
+
+        <section class="band stage-section" id="archive" aria-label="Archive">
+            <div class="band-inner stage-panel">
+                <header class="section-heading" data-reveal>
+                    <p class="section-kicker">Archive</p>
+                    <h2>Archive</h2>
+                </header>
+                <div class="archive-block">
                     <div class="archive-grid" data-reveal>
                         <article class="archive-card glass">
                             <p class="project-badge">Main</p>
@@ -301,8 +318,8 @@
             </div>
         </section>
 
-        <section class="band" id="contact" aria-label="Contact">
-            <div class="band-inner">
+        <section class="band stage-section" id="contact" aria-label="Contact">
+            <div class="band-inner stage-panel">
                 <header class="section-heading" data-reveal>
                     <p class="section-kicker">Contact</p>
                     <h2>Get in touch</h2>
@@ -341,7 +358,34 @@
             </div>
         </section>
     </main>
-    <script src="js/app.js?v=2"></script>
-    <script type="module" src="js/scene.js?v=42"></script>
+    <div class="stage-ui" id="stage-ui">
+        <div class="stage-loading" id="stage-loading" role="status" aria-live="polite">
+            <span class="stage-loading-bar"><i id="stage-loading-fill"></i></span>
+            <span id="stage-loading-text">0%</span>
+        </div>
+        <aside class="stage-hud glass" aria-label="カメラ操作">
+            <p class="hud-readout"><span id="hud-section">HERO</span><span id="hud-camera">YAW 0° / PITCH 0°</span><span id="hud-depth">-3m</span></p>
+            <div class="hud-buttons">
+                <button type="button" id="hud-spin">1周回す</button>
+                <button type="button" id="hud-zoom-in" aria-label="拡大">＋</button>
+                <button type="button" id="hud-zoom-out" aria-label="縮小">−</button>
+                <button type="button" id="hud-motion">動きを止める</button>
+            </div>
+        </aside>
+        <div class="stage-dock">
+            <div class="dock-buttons" role="group" aria-label="アバター操作">
+                <button type="button" data-dock="face" aria-expanded="false">表情</button>
+                <button type="button" data-dock="motion" aria-expanded="false">モーション</button>
+            </div>
+            <div class="dock-panel glass" id="dock-panel" hidden></div>
+        </div>
+        <p class="stage-bubble" id="stage-bubble" aria-live="polite" hidden></p>
+        <div class="stage-dialog glass" id="stage-dialog" aria-live="polite" hidden><span class="dialog-name">coffin299</span><p id="stage-dialog-text"></p></div>
+        <p class="stage-hint">ドラッグで回転 / スクロールでセクション移動 / タップで反応</p>
+        <nav class="stage-dots" id="stage-dots" aria-label="セクション"></nav>
+    </div>
+    <script src="js/app.js?v=3"></script>
+    <script type="module" src="js/snap.js?v=1"></script>
+    <script type="module" src="js/stage.js?v=1" onerror="document.body.classList.add('stage-failed'); window.finishDiveLoader && window.finishDiveLoader();"></script>
 </body>
 </html>

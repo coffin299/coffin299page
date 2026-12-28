@@ -24,6 +24,13 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
+
+    - name: Guard private assets
+      run: |
+        if git ls-files | grep -iE '(^private-assets/|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
+          echo "Raw model files must not be deployed." >&2
+          exit 1
+        fi
       
     - name: Setup Pages
       uses: actions/configure-pages@v4

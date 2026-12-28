@@ -36,6 +36,10 @@ class QualityControl {
         if (!button) {
             return;
         }
+        // 他の操作から品質が変わったときも状態を合わせる
+        window.addEventListener("archive-quality", (event) => {
+            this.quality = event.detail;
+        });
         button.addEventListener("click", () => {
             const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             if (reduced) {
@@ -97,7 +101,7 @@ class NavigationManager {
                 (section === "about" && href.includes("about")) ||
                 (section === "portfolios" && href.includes("portfolios")) ||
                 (section === "contact" && href.includes("contact")) ||
-                (section === "home" && href.includes("#home"));
+                (section === "home" && (href.includes("#home") || href === "#hero"));
             link.classList.toggle("active", match);
         });
     }
@@ -109,6 +113,10 @@ class NavigationManager {
         }
         const observer = new IntersectionObserver(
             (entries) => {
+                // スナップ中は snap.js がナビを更新する
+                if (document.documentElement.dataset.snap === "on") {
+                    return;
+                }
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
                         this.setActive(entry.target.id);
@@ -153,7 +161,8 @@ class VisitorCounterManager {
         }
         this.onScroll = () => {
             const threshold = Math.max(window.innerHeight * 0.35, 120);
-            const show = window.scrollY > threshold;
+            // スナップ中は常に表示しておく
+            const show = document.documentElement.dataset.snap === "on" || window.scrollY > threshold;
             if (show === this.visible) {
                 return;
             }
@@ -161,6 +170,7 @@ class VisitorCounterManager {
             this.counter.classList.toggle("visible", show);
         };
         window.addEventListener("scroll", this.onScroll, { passive: true });
+        window.addEventListener("stage-section", this.onScroll);
         this.onScroll();
     }
 }
@@ -229,6 +239,7 @@ function finishDiveLoader() {
     }, 720);
 }
 
+window.applyQuality = applyQuality;
 window.setDiveStatus = setDiveStatus;
 window.finishDiveLoader = finishDiveLoader;
 

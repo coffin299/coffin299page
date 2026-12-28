@@ -88,6 +88,9 @@ MikuMikuDanceを使ったキャラクターアニメーション作品。
 
 ## Rendering
 
+- Home page: a 3D avatar stands on the seabed of a procedural aquarium in one WebGL scene. Sections #hero, #about, #skills, #works, #archive, and #contact each have their own motion, expression, camera, and water depth. The idle motion is a loop built from a dedicated pose with added breathing and sway, #about shows a peace-sign pose looking up at an overhead camera, #skills shows a presenting pose with one hand extended, #works shows a palm-up pose introducing the works, #archive shows a thoughtful pose with a hand at the chin, and #contact shows a welcoming pose with both palms offered and a gentle smile; the other motions come from the CC0 KinemIQ Free Animation Pack (Quaternius Universal Animation Library). Custom shaders add per-material avatar shading, rim light, and highlights, plus richer water, seabed caustics, rocks, and deep-sea glow; high quality adds bloom and vignette
+- Home page controls: drag to orbit, Ctrl+wheel or pinch to zoom, tap the avatar for a reaction, and panels for expressions and motions. Still, reduced motion, or a failed load shows the still image assets/figure.png
+- The following notes describe the subpages
 - Far layer: assets/background_parallax.png
 - Near layer: assets/background_avator.png, hips locked to the stair in the far plate. Narrower desktop windows shrink the figure so it stays on that stair and inside the view. Phones keep a large cropped figure. Uses the file alpha
 - Fallback still: assets/background.png when Still, prefers-reduced-motion, a layer fails to load, or both WebGPU and WebGL fail

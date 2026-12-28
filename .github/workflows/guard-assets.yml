@@ -1,0 +1,20 @@
+name: Guard private assets
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject raw model files
+        run: |
+          if git ls-files | grep -iE '(^private-assets/|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
+            echo "Raw model files must not be committed." >&2
+            exit 1
+          fi
