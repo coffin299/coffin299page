@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>アバター材質見本 | WebGL 検証</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #16232b; color: #ecf2f6; font: 14px system-ui,sans-serif; }
+  header { padding: 12px 18px; border-bottom: 1px solid #354751; }
+  strong { font-size: 18px; } span { margin-left: 12px; color: #bccad1; }
+  main { position: relative; width: min(100%, 940px); aspect-ratio: 1.85; }
+  canvas { display: block; width: 100%; height: 100%; }
+  label { position: absolute; transform: translate(-50%,0); white-space: nowrap; color: #13272f;
+          background: #ffffffb5; border-radius: 3px; padding: 1px 5px; font-size: clamp(8px,1.45vw,12px); }
+  footer { padding: 9px 18px; font-size: 12px; color: #bbc8d0; }
+</style>
+<header><strong>アバター材質見本</strong><span>手続き形状／実モデル不使用</span></header>
+<main><canvas aria-label="左に見本の胸像、右に6種類の材質"></canvas></main>
+<footer>水深・向き・ポーズは URL の deep、yaw、bend、morph で固定できます。<b id="grade"></b></footer>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="./avatar-materials.js"></script>
+</html>

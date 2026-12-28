@@ -7,14 +7,13 @@ import { createEnvironment } from "./environment.js";
 import { createParticles } from "./particles.js";
 
 export function createAquarium(scene, density) {
-    const random = seeded();
     const group = new THREE.Group();
     scene.add(group);
-    const environment = createEnvironment(group, random, density);
+    const environment = createEnvironment(group, seeded(299), density);
     // フォグはシーン本体に付ける
     scene.fog = group.fog;
-    const particles = createParticles(group, random, density);
-    const creatures = createCreatures(group, random, density);
+    const particles = createParticles(group, seeded(429), density);
+    const creatures = createCreatures(group, seeded(587), density);
     const palette = createPalette();
     let depth = 0.1;
     let goal = 0.1;
@@ -32,31 +31,31 @@ export function createAquarium(scene, density) {
             return depthMeters(depth);
         },
         burst: particles.burst,
-        update(dt, camera) {
+        update(dt, camera, illustrated = false) {
             time += dt;
             depth += (goal - depth) * (1 - Math.exp(-dt * 1.8));
             updatePalette(palette, depth);
-            environment.update(time, palette, camera);
+            environment.update(time, palette, camera, illustrated);
             particles.update(time, dt, depth);
             creatures.update(time, dt, depth);
         },
         dispose() {
-            const textures = new Set();
+            // The two specimen batches share their enamel material and atlas.
+            // Release each GPU resource once when switching between Auto and Low.
+            const geometries = new Set(), materials = new Set(), textures = new Set();
             group.traverse((object) => {
-                if (object.geometry) {
-                    object.geometry.dispose();
-                }
+                if (object.geometry) geometries.add(object.geometry);
                 if (object.material) {
-                    if (object.material.map) {
-                        textures.add(object.material.map);
+                    for (const m of [].concat(object.material)) {
+                        materials.add(m);
+                        if (m.map) textures.add(m.map);
                     }
-                    object.material.dispose();
                 }
-                if (object.isInstancedMesh) {
-                    object.dispose();
-                }
+                if (object.isInstancedMesh) object.dispose();
             });
-            textures.forEach((texture) => texture.dispose());
+            geometries.forEach((g) => g.dispose());
+            materials.forEach((m) => m.dispose());
+            textures.forEach((t) => t.dispose());
             scene.remove(group);
         }
     };

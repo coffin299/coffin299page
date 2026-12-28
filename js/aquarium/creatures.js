@@ -4,86 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { S, phaseAttribute } from "./common.js";
 
-function fishGeometry() {
-    const body = new THREE.SphereGeometry(1, 10, 7);
-    body.scale(0.3, 0.52, 1.45);
-    const fin = (pts) => {
-        const g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3));
-        g.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(pts.length * 2).fill(0), 2));
-        g.computeVertexNormals();
-        return g;
-    };
-    const parts = [
-        body.toNonIndexed(),
-        fin([[0, 0, -1.25], [0, 0.62, -2.05], [0, 0, -1.78], [0, 0, -1.25], [0, 0, -1.78], [0, -0.62, -2.05]]),
-        fin([[0, 0.42, 0.25], [0, 0.85, -0.45], [0, 0.4, -0.7]]),
-        fin([[0.16, -0.2, 0.55], [0.72, -0.5, 0.05], [0.2, -0.32, 0.1]]),
-        fin([[-0.16, -0.2, 0.55], [-0.2, -0.32, 0.1], [-0.72, -0.5, 0.05]])
-    ];
-    const merged = mergeGeometries(parts, false);
-    parts.forEach((g) => g.dispose());
-    body.dispose();
-    return merged;
-}
-
-function createFish(scene, random, density) {
-    const { rnd, rr } = random;
-    const time = { value: 0 };
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.3, flatShading: true, emissive: 0x0a2e42, emissiveIntensity: 0.5, side: THREE.DoubleSide });
-    material.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = time;
-        // 尾びれ側ほど大きく揺らす
-        shader.vertexShader = "attribute float aPhase;\nuniform float uTime;\nvarying vec3 vFish;\n" + shader.vertexShader.replace("#include <begin_vertex>",
-            "#include <begin_vertex>\nvFish = position;\nfloat wag = 1.0 - smoothstep(-2.05, 0.9, position.z);\ntransformed.x += sin(uTime * 6.5 + aPhase + position.z * 1.15) * 0.22 * wag;");
-        // 背を暗く腹を明るくし、見る角度で虹色に光らせる
-        shader.fragmentShader = "varying vec3 vFish;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
-            float belly = smoothstep(0.4, -0.4, vFish.y);
-            outgoingLight *= mix(0.6, 1.35, belly);
-            float fr = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-            vec3 sheen = 0.5 + 0.5 * cos(6.28318 * (fr + vFish.z * 0.2 + vec3(0.0, 0.33, 0.67)));
-            outgoingLight += mix(vec3(0.4, 0.8, 1.0), sheen, 0.5) * pow(fr, 2.0) * 0.5;
-            #include <opaque_fragment>`);
-    };
-    material.customProgramCacheKey = () => "fish-wag";
-    const schools = [
-        { n: 44, radius: 8, height: 2.4, speed: 0.05, dir: 1, size: 0.1, spread: [0.9, 0.5, 1.6], phase: 0.4 },
-        { n: 32, radius: 7, height: 1.1, speed: 0.06, dir: -1, size: 0.11, spread: [0.7, 0.4, 1.3], phase: 2.6 },
-        { n: 20, radius: 9.5, height: 1.4, speed: 0.04, dir: 1, size: 0.14, spread: [0.7, 0.4, 1.2], phase: 4.4 },
-        { n: 10, radius: 1.8, height: 2.1, speed: 0.16, dir: 1, size: 0.045, spread: [0.3, 0.15, 0.5], phase: 1.2 }
-    ];
-    const fish = [];
-    for (const s of schools) {
-        const n = Math.max(3, Math.round(s.n * density));
-        for (let i = 0; i < n; i++) {
-            fish.push({ s, ox: rr(-1, 1) * s.spread[0], oy: rr(-1, 1) * s.spread[1], oz: rr(-1, 1) * s.spread[2], scale: s.size * rr(0.75, 1.3), bob: rr(0.5, 1.1), ph: rr(0, 6.28) });
-        }
-    }
-    const geometry = fishGeometry();
-    phaseAttribute(geometry, fish.length, rnd);
-    const mesh = new THREE.InstancedMesh(geometry, material, fish.length);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    const color = new THREE.Color();
-    fish.forEach((_, i) => mesh.setColorAt(i, color.setHSL(rr(0.52, 0.6), rr(0.35, 0.6), rr(0.42, 0.7))));
-    scene.add(mesh);
-    const dummy = new THREE.Object3D();
-    return (t) => {
-        time.value = t;
-        fish.forEach((f, i) => {
-            const s = f.s;
-            const a = s.phase + t * s.speed * s.dir;
-            const nx = Math.cos(a), nz = Math.sin(a);
-            const tx = -nz * s.dir, tz = nx * s.dir;
-            dummy.position.set(nx * (s.radius + f.ox) + tx * f.oz, s.height + f.oy + Math.sin(t * f.bob + f.ph) * 0.08, nz * (s.radius + f.ox) + tz * f.oz);
-            dummy.lookAt(dummy.position.x + tx, dummy.position.y + Math.cos(t * f.bob + f.ph) * 0.05, dummy.position.z + tz);
-            dummy.scale.setScalar(f.scale);
-            dummy.updateMatrix();
-            mesh.setMatrixAt(i, dummy.matrix);
-        });
-        mesh.instanceMatrix.needsUpdate = true;
-    };
-}
+import { createArchiveFish } from "./archive-fish.js";
 
 function createJellies(scene, random, density) {
     const { rnd, rr } = random;
@@ -103,7 +24,9 @@ function createJellies(scene, random, density) {
             float pulse = 0.5 + 0.5 * sin(vL.y * 8.0 - uTime * 2.0);
             float core = smoothstep(0.0, 1.0, vL.y) * (0.6 + 0.4 * pulse);
             vec3 col = vC * (0.55 + fr * 1.5 + rib * 0.5) + mix(vC, vec3(1.0), 0.5) * core * 0.4;
-            gl_FragColor = vec4(col, uGlow * (0.14 + fr * 0.62 + rib * 0.15 + core * 0.12)); }`
+            gl_FragColor = vec4(col, uGlow * (0.14 + fr * 0.62 + rib * 0.15 + core * 0.12));
+            #include <colorspace_fragment>
+            }`
     }), count);
     const strands = [];
     for (let i = 0; i < 8; i++) {
@@ -124,10 +47,12 @@ function createJellies(scene, random, density) {
             p.z += cos(uTime*1.1 + aPhase*1.3 + (1.0-uv.y)*3.6) * bend * 0.22;
             gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p,1.0); }`,
         fragmentShader: `uniform float uGlow; uniform float uTime; varying vec2 vUv; varying vec3 vC;
-            void main(){ float edge = smoothstep(0.0,0.3,vUv.x)*smoothstep(1.0,0.7,vUv.x);
+            void main(){ float edge = smoothstep(0.0,0.3,vUv.x)*(1.0-smoothstep(0.7,1.0,vUv.x));
             // 触手を伝う光の粒
             float spark = pow(0.5 + 0.5 * sin(vUv.y * 18.0 + uTime * 3.0), 8.0);
-            gl_FragColor = vec4(vC * (1.25 + spark), uGlow * edge * mix(0.06, 0.75, vUv.y) * (0.8 + spark * 0.6)); }`
+            gl_FragColor = vec4(vC * (1.25 + spark), uGlow * edge * mix(0.06, 0.75, vUv.y) * (0.8 + spark * 0.6));
+            #include <colorspace_fragment>
+            }`
     }), count);
     const data = [];
     for (let i = 0; i < count; i++) {
@@ -213,7 +138,7 @@ function createGiant(scene) {
 }
 
 export function createCreatures(scene, random, density) {
-    const fish = createFish(scene, random, density);
+    const fish = createArchiveFish(scene, density);
     const jellies = createJellies(scene, random, density);
     const giant = createGiant(scene);
     return {

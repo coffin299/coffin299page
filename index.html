@@ -101,7 +101,7 @@
     <a class="skip-link" href="#hero">本文へ</a>
     <div class="world stage-world">
         <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
-        <img class="stage-figure" id="stage-figure" src="assets/figure.png" alt="" aria-hidden="true">
+        <img class="stage-figure" id="stage-figure" src="assets/figure.png" onerror="this.onerror=null; this.classList.add('is-shipped-illustration'); this.src='assets/loading1.png';" alt="" aria-hidden="true">
         <div class="stage-vignette" aria-hidden="true"></div>
     </div>
     <header class="nav-float glass">
@@ -127,7 +127,8 @@
     <main>
         <section class="hero stage-section" id="hero" aria-label="ヒーロー">
             <div class="hero-copy stage-panel">
-                <h1>Let's melt our coding skills and brains with AI！</h1>
+                <p class="archive-index"><span aria-hidden="true"></span>Underwater Archive <b>/</b> No. 299</p>
+                <h1>Let's melt our coding skills and brains <em>with AI！</em></h1>
                 <p class="lede">AI-assisted development / 3D &amp; Virtual Worlds</p>
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="#works">Explore Works</a>
@@ -381,7 +382,7 @@
         </div>
         <p class="stage-bubble" id="stage-bubble" aria-live="polite" hidden></p>
         <div class="stage-dialog glass" id="stage-dialog" aria-live="polite" hidden><span class="dialog-name">coffin299</span><p id="stage-dialog-text"></p></div>
-        <p class="stage-hint">ドラッグで回転 / スクロールでセクション移動 / タップで反応</p>
+        <p class="stage-hint">ドラッグで見回す / スクロールでセクション移動<span class="hint-live"> / タップで反応</span><span class="hint-art"> / 案内役：イラスト</span></p>
         <nav class="stage-dots" id="stage-dots" aria-label="セクション"></nav>
     </div>
     <script src="js/app.js?v=3"></script>

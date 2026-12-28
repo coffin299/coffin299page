@@ -19,6 +19,7 @@ let rig = null;
 let aquarium = null;
 let loaded = null;
 let avatar = null;
+let illustratedGuide = null;
 let loading = false;
 let frameId = 0;
 let last = 0;
@@ -29,6 +30,7 @@ let hudClock = 0;
 let previousQuality = "auto";
 const pointer = new THREE.Vector2();
 const headPos = new THREE.Vector3();
+const keyOffset = new THREE.Vector3(0.8, 1.5, 0);
 let lights = null;
 let post = null;
 
@@ -77,7 +79,10 @@ function build() {
     rig.go(section, true);
     buildAquarium();
     bindInput();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => {
+        if (motionAllowed() && tier !== resolveTier()) buildAquarium();
+        else resize();
+    });
     canvas.addEventListener("webglcontextlost", (event) => {
         event.preventDefault();
         stop();
@@ -106,10 +111,43 @@ function resize() {
     }
     const width = window.innerWidth;
     const height = Math.max(window.innerHeight, 1);
-    const cap = isMobile() ? 1.5 : tier === "low" ? 1 : 2;
+    const cap = document.documentElement.dataset.quality === "low" ? 1 : isMobile() ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     renderer.setSize(width, height, false);
     rig.resize(width, height);
+}
+
+// The release checkout may intentionally omit the private rig and generated
+// portrait. Use the site's own illustration in that case, never a substitute rig.
+// Anchoring the cutout at the guide's feet preserves the section cameras and zoom.
+async function showIllustratedGuide() {
+    const art = document.getElementById("stage-figure");
+    // If the optional portrait was not shipped, its HTML error handler switches
+    // to a bundled illustration. decode() can reject during that source switch.
+    let source = art;
+    try {
+        await source.decode();
+    } catch {
+        source = new Image();
+        source.src = new URL("assets/loading1.png", document.baseURI).href;
+        try { await source.decode(); } catch { return; }
+    }
+    if (!scene || !source.naturalHeight || illustratedGuide) return;
+    const map = new THREE.Texture(source);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    const material = new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.025, depthWrite: true, fog: false });
+    illustratedGuide = new THREE.Sprite(material);
+    illustratedGuide.userData.walkingArt = source !== art || art.classList.contains("is-shipped-illustration");
+    illustratedGuide.name = "Guide illustration (model unavailable)";
+    illustratedGuide.renderOrder = 2; // draw after distant glass and kelp, before the closest bubbles
+    // The bundled 1024 × 1536 PNG has 48 transparent rows below its shoe.
+    illustratedGuide.center.set(0.5, illustratedGuide.userData.walkingArt ? 48 / 1536 : 0);
+    const height = 1.30;
+    illustratedGuide.scale.set(height * source.naturalWidth / source.naturalHeight, height, 1);
+    illustratedGuide.position.y = 0.004;
+    scene.add(illustratedGuide);
+    document.body.classList.add("has-illustration");
 }
 
 async function loadModel() {
@@ -126,6 +164,7 @@ async function loadModel() {
     } catch (error) {
         console.warn("アバターを読み込めなかったため画像を表示します", error);
         ui.failed();
+        await showIllustratedGuide();
     }
 }
 
@@ -293,10 +332,10 @@ function tick(now) {
     last = now;
     try {
         rig.update(dt);
-        aquarium.update(dt, camera);
+        aquarium.update(dt, camera, illustratedGuide?.userData.walkingArt);
         // キーライトはカメラに追従させ、深海でも顔を見える明るさに保つ
         const p = aquarium.palette;
-        lights.key.position.copy(camera.position).add(new THREE.Vector3(0.8, 1.5, 0));
+        lights.key.position.copy(camera.position).add(keyOffset);
         lights.key.intensity = 0.8 + p.sun * 0.15;
         lights.hemi.intensity = 1.0 + p.hemi * 0.25;
         lights.hemi.color.setRGB(1, 0.98, 0.98);
@@ -375,6 +414,12 @@ function dispose() {
     }
     if (loaded) {
         disposeAvatar(loaded);
+    }
+    if (illustratedGuide) {
+        illustratedGuide.material.map.dispose();
+        illustratedGuide.material.dispose();
+        scene.remove(illustratedGuide);
+        illustratedGuide = null;
     }
     if (post) {
         post.dispose();

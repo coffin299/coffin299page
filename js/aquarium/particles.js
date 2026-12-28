@@ -64,7 +64,21 @@ export function createParticles(scene, random, density) {
     const nBubbles = Math.round(260 * density);
     const bubbles = points(scene, nBubbles, { map: bubble, size: 0.07, opacity: 0.9 }, clock, rnd);
     bubbles.renderOrder = 7;
-    const bubbleData = Array.from({ length: nBubbles }, () => ({ x: rr(-span, span), y: rr(FLOOR, top), z: rr(-span, span), sp: rr(0.15, 0.45), wob: rr(1, 2.6), ph: rr(0, 6.28) }));
+    // A few recessed diffusers send up loose columns. Most bubbles stay sparse
+    // so a close-up of the guide is not covered in sparkling dots.
+    const jets = Array.from({length: 7}, (_, i) => {
+        const angle=(i+0.35)*Math.PI*2/7, r=rr(5,6.2);
+        return {x:Math.sin(angle)*r,z:Math.cos(angle)*r};
+    });
+    function placeBubble(d) {
+        const jet=d.jet;
+        d.x = jet ? jet.x+rr(-0.19,0.19) : rr(-span,span);
+        d.z = jet ? jet.z+rr(-0.19,0.19) : rr(-span,span);
+    }
+    const bubbleData = Array.from({length:nBubbles}, (_, i) => {
+        const d={jet:i%5<2?jets[i%jets.length]:null,y:rr(FLOOR,top),sp:rr(0.15,0.45),wob:rr(1,2.6),ph:rr(0,6.28)};
+        placeBubble(d); return d;
+    });
 
     const nSnow = Math.round(700 * density);
     const snow = points(scene, nSnow, { map: dot, size: 0.03, opacity: 0.8, color: 0xe4f5fc, blending: THREE.AdditiveBlending }, clock, rnd);
@@ -104,7 +118,7 @@ export function createParticles(scene, random, density) {
                 d.y += d.sp * dt;
                 // 上まで昇った泡は底から出し直す
                 if (d.y > top) {
-                    d.y = FLOOR; d.x = rr(-span, span); d.z = rr(-span, span);
+                    d.y = FLOOR; placeBubble(d);
                 }
                 a[i * 3] = d.x + Math.sin(time * d.wob + d.ph) * 0.05;
                 a[i * 3 + 1] = d.y;

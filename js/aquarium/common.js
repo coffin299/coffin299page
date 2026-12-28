@@ -17,9 +17,9 @@ export function seeded(seed = 299) {
 }
 
 const STOPS = [
-    { top: 0x56b2cd, mid: 0x1a7696, bot: 0x083e5c, fog: 0x14607f, fogD: 0.011, sun: 2.5, hemi: 1.15, ray: 0.34, caustic: 1.0 },
-    { top: 0x1b698e, mid: 0x0b4266, bot: 0x04223c, fog: 0x0b4266, fogD: 0.016, sun: 1.7, hemi: 0.85, ray: 0.19, caustic: 0.55 },
-    { top: 0x0b3a5e, mid: 0x072444, bot: 0x020c1e, fog: 0x051c34, fogD: 0.023, sun: 0.55, hemi: 0.4, ray: 0.04, caustic: 0.1 }
+    { top: 0x80ced4, mid: 0x246e89, bot: 0x14314a, fog: 0x285f79, fogD: 0.011, sun: 2.5, hemi: 1.15, ray: 0.34, caustic: 1.0 },
+    { top: 0x488caa, mid: 0x21556c, bot: 0x182f45, fog: 0x21556c, fogD: 0.016, sun: 1.7, hemi: 0.85, ray: 0.19, caustic: 0.55 },
+    { top: 0x3b688c, mid: 0x163952, bot: 0x0a192e, fog: 0x102d46, fogD: 0.023, sun: 0.55, hemi: 0.4, ray: 0.04, caustic: 0.1 }
 ].map((stop) => {
     for (const key of ["top", "mid", "bot", "fog"]) {
         stop[key] = new THREE.Color(stop[key]);

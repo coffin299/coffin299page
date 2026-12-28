@@ -34,6 +34,39 @@ html[data-snap="on"] .stage-page.has-avatar:not(.stage-failed) .stage-figure { o
 html[data-snap="off"] .stage-page .stage-figure { opacity: 0.55; left: 78%; }
 .stage-failed .world-canvas { display: none; }
 
+/* The spotlight belongs to the guide. Keep a quiet edge behind each text column
+   without dimming the opposite glass or coating the whole screen in a scrim. */
+html[data-snap="on"] .stage-page[data-side="left"] .stage-vignette {
+    background: linear-gradient(90deg, rgba(3, 15, 32, .75), rgba(4, 18, 31, .29) 43%, transparent 64%);
+}
+html[data-snap="on"] .stage-page[data-side="right"] .stage-vignette {
+    background: linear-gradient(270deg, rgba(4, 17, 30, .69), rgba(6, 21, 30, .23) 44%, transparent 65%);
+}
+html[data-snap="on"] .stage-page.has-illustration.has-scene:not(.stage-failed) .stage-figure { visibility: hidden; }
+.stage-page { --still-scene: url("../assets/background_parallax.png"); }
+.stage-page:has(.stage-figure.is-shipped-illustration) { --still-scene: url("../assets/background.png"); }
+html[data-snap="off"] .stage-world, .stage-failed .stage-world {
+    background: linear-gradient(90deg, rgba(3,16,29,.83), rgba(3,16,29,.44)), var(--still-scene) 64% center / cover;
+}
+html[data-snap="off"] .stage-figure.is-shipped-illustration, .stage-failed .stage-figure.is-shipped-illustration {
+    display: none; /* the bundled still already contains its seated guide */
+}
+.archive-index {
+    display: flex;
+    align-items: center;
+    gap: .7em;
+    color: #dcf3e9;
+    font: 600 .64rem/1.6 ui-monospace, Consolas, monospace;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+    margin: 0 0 1.0rem;
+}
+.archive-index span { width: 2.6em; height: 1px; background: #9cc7bc; }
+.archive-index b { color: #e7bd83; }
+.hero h1 em { color: #c4eadd; }
+.stage-page .hero-actions .btn-primary { color: #102e38; background: #b6dfd2; border-color: #d8f1e6; }
+.stage-page .hero-actions .btn-primary:hover, .stage-page .hero-actions .btn-primary:focus-visible { background: #e7f7ee; }
+
 .stage-page .nav-link {
     padding: 0.4rem 0.6rem;
     font-size: 0.86rem;
@@ -299,12 +332,15 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
 .stage-page:not(.has-avatar) .stage-dock,
 .avatar-failed .stage-dock,
 .avatar-failed .stage-dialog { display: none; }
+.stage-page:not(.has-avatar) .hint-live, .stage-page:not(.has-illustration) .hint-art { display: none; }
 
 @media (max-width: 1100px) {
     .stage-hint { display: none; }
 }
 
 @media (max-width: 800px) {
+    html[data-snap="on"] .stage-page[data-side] .stage-vignette { background: linear-gradient(0deg, rgba(3,16,29,.42), transparent 60%); }
+    .archive-index { font-size: .57rem; margin-bottom: .55rem; }
     .stage-page { --hud-space: 4.6rem; }
     .stage-page .nav-float { gap: 0.3rem; padding: 0.3rem; }
     .stage-page .nav-links { justify-content: space-between; gap: 0; }

@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { WATER_GLSL, injectWorld } from "../shaders.js";
+import { createReadingRoom } from "./reading-room.js";
 import { FLOOR, S, phaseAttribute } from "./common.js";
 
 function createSky() {
@@ -19,33 +20,37 @@ function createSky() {
             uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot; uniform float uTime; uniform float uSun; varying vec3 vP;
             void main(){
               vec3 d = normalize(vP);
-              float h = d.y * 0.5 + 0.5;
-              vec3 c = h > 0.5 ? mix(uMid, uTop, smoothstep(0.5, 0.88, h)) : mix(uBot, uMid, smoothstep(0.05, 0.5, h));
-              float az = atan(d.z, d.x);
-              // 継ぎ目が出ないよう円周上の座標でノイズを取る
-              vec2 ring = vec2(cos(az), sin(az));
-              // 上から差し込む光の筋
-              float streak = wFbm(ring * 5.0 + vec2(uTime * 0.03, d.y * 0.4));
-              float shaft = smoothstep(0.45, 0.75, streak) * smoothstep(-0.05, 0.35, d.y);
-              c += uTop * shaft * 0.9 * uSun;
-              // 水面の揺らぎ
-              float surface = smoothstep(0.08, 0.4, d.y);
-              vec2 sp = d.xz / max(d.y, 0.05);
-              c += uTop * wCaustic(sp * 0.35, uTime * 0.4) * surface * 1.4 * uSun;
-              // 太陽のにじみ
-              float sun = max(dot(d, normalize(vec3(0.3, 1.0, -0.4))), 0.0);
-              c += uTop * pow(sun, 6.0) * 1.2 * uSun;
-              // 遠くの岩礁の影を水平線で水の色へ戻す
-              float fade = smoothstep(-0.04, 0.03, d.y);
-              float ridge = 0.04 + wFbm(ring * 3.0 + 4.0) * 0.2;
-              float far = smoothstep(ridge, ridge - 0.012, d.y) * fade;
-              c = mix(c, mix(c, uBot, 0.5), far * 0.7);
-              float ridge2 = 0.02 + wFbm(ring * 6.0 + 11.0) * 0.12;
-              float near = smoothstep(ridge2, ridge2 - 0.01, d.y) * fade;
-              c = mix(c, mix(c, uBot, 0.7), near * 0.6);
-              // 水平線付近のもや
-              c += uMid * exp(-abs(d.y - 0.02) * 20.0) * 0.2;
+              float h = d.y;
+              vec3 c = mix(uBot, uMid, smoothstep(-0.34, 0.075, h));
+              c = mix(c, uTop, smoothstep(-0.035, 0.46, h));
+              // The skylight has a fixed direction in the room. The column and
+              // its broad penumbra are separate so even the openings in shadow read as water.
+              vec2 ring = normalize(d.xz + vec2(0.00001));
+              vec2 key = normalize(vec2(0.38, -0.93));
+              float facing = dot(ring, key);
+              float rim = smoothstep(0.45, 0.995, facing);
+              float dust = wFbm(ring*3.6+vec2(h*1.8 + uTime*0.024,h*0.7));
+              float shaft = smoothstep(0.30, 0.68, dust) * (0.30+0.70*rim);
+              float reach = smoothstep(-0.16, 0.45, h);
+              c += uTop * ((0.07 + rim*0.26) + reach*shaft*0.85) * (0.20+0.80*uSun);
+              // Sun catches the high water, then scatters in slanting bands in the far bays.
+              float az = atan(ring.x, -ring.y);
+              float wake = sin(az*22.0 - h*15.0 + 0.43*sin(az*7.0+uTime*0.07));
+              float veil = pow(max(0.0, 0.5+0.5*wake), 2.3) * (0.36+0.64*dust);
+              vec3 sunTint = mix(uTop, vec3(0.43,0.80,0.78), 0.44);
+              c += sunTint * veil * (0.14+0.62*rim) * smoothstep(-0.11,0.28,h) * uSun;
+              float ceiling = smoothstep(0.12, 0.54, h);
+              vec2 surface = d.xz / max(h,0.15);
+              c += uTop*wCaustic(surface*0.18, uTime*0.38)*ceiling*0.70*uSun;
+              // Two far silhouettes meet the sill, rather than a flat horizon stripe.
+              float farCrest = -0.058 + wFbm(ring*5.2+2.0)*0.22;
+              float nearCrest = -0.090 + wFbm(ring*7.6+7.0)*0.23;
+              float farLand = 1.0-smoothstep(farCrest-0.009,farCrest+0.009,h);
+              float nearLand=1.0-smoothstep(nearCrest-0.006,nearCrest+0.006,h);
+              c=mix(c, mix(uMid,uBot,0.30), farLand*0.48);
+              c=mix(c, mix(uMid,uBot,0.66), nearLand*0.63);
               gl_FragColor = vec4(c, 1.0);
+              #include <colorspace_fragment>
             }`
     }));
     mesh.renderOrder = -10;
@@ -75,33 +80,45 @@ function createFloor() {
               return sin(p.x * 3.2 + p.y * 1.1 + warp) * 0.5 + 0.5;
             }
             void main(){
-              vec2 p = vW.xz / ${S.toFixed(3)};
+              vec2 p = vW.xz;
               float r = length(p);
-              // 遠くでは細かい模様を弱めてちらつきを抑える
-              float detail = 1.0 - smoothstep(10.0, 40.0, r);
-              // 砂紋の起伏を陰影で表す
-              float h0 = ripple(p);
-              float h1 = ripple(p + vec2(0.08, 0.05));
-              float relief = clamp((h0 - h1) * 4.0, -1.0, 1.0) * detail;
-              float patches = wFbm(p * 0.18);
-              float grain = (wNoise(p * 12.0) - 0.5) * 0.08 * detail;
-              vec3 sand = mix(uBase * vec3(0.85, 0.95, 1.05), uBase * vec3(1.15, 1.08, 0.95), patches);
-              sand *= 0.9 + relief * 0.18 + grain;
-              // 色ずれを付けた光の網目
-              vec2 cuv = p * 0.2;
-              float t = uTime * 0.45;
-              vec3 c = vec3(wCaustic(cuv, t), wCaustic(cuv + 0.003, t), wCaustic(cuv + 0.006, t));
-              c = pow(c, vec3(0.8)) + wCaustic(cuv * 1.6 + 3.1, t * 1.2) * 0.5;
-              float falloff = smoothstep(60.0, 4.0, r);
-              vec3 col = sand * (0.6 + 0.5*smoothstep(80.0, 6.0, r)) + uGlow * c * uStrength * 0.35 * falloff;
-              // 深海では海底に淡い発光を散らす
-              float bio = smoothstep(0.62, 0.8, wFbm(p * 0.4 + uTime * 0.02)) * smoothstep(0.45, 0.1, uStrength);
-              col += vec3(0.02, 0.12, 0.2) * bio * falloff;
-              col = mix(col, uFogC, smoothstep(12.0, 60.0, r));
-              gl_FragColor = vec4(col, 1.0);
+              float near = 1.0-smoothstep(3.0,17.0,r);
+              float detail = near * (1.0-smoothstep(0.035,0.11,length(fwidth(p))));
+              float wave = ripple(p*2.0);
+              float reef = wFbm(p*0.52);
+              float grain=(wNoise(p*27.0)-0.5)*detail;
+              float dune = sin(p.x*7.7 + p.y*3.5 + 1.2*sin(p.y*1.4) + reef*6.0);
+              float crest = smoothstep(0.24, 1.0, dune) * near;
+              float shoal = smoothstep(0.24,0.73,wFbm(p*0.38+11.8));
+              vec3 sand = uBase * (0.62 + 0.34*reef + 0.11*wave*near + 0.17*crest + 0.13*grain);
+              sand += mix(vec3(0.01,0.025,0.034),vec3(0.06,0.095,0.08),shoal) * shoal * near * uStrength;
+              // A changing caustic network, projected from the skylight. Sub-pixel
+              // filaments fade into the silt instead of crawling at the horizon.
+              vec2 q=p*1.42 + vec2(0.24*sin(p.y*1.9+uTime*0.33),0.31*cos(p.x*1.53-uTime*0.21));
+              float field = sin(q.x*2.6+q.y*0.74 + uTime*0.16)
+                          + 0.72*sin(q.y*3.28-q.x*0.66 - uTime*0.23)
+                          + 0.51*cos(q.x*1.18-q.y*2.67 + uTime*0.10);
+              float fw=clamp(fwidth(field),0.013,0.25);
+              float line=1.0-smoothstep(0.045,0.14+fw,abs(field));
+              float penumbra=exp(-abs(field)*2.8);
+              float pool=0.24+0.76*smoothstep(-0.9,0.92,sin(p.x*0.80+p.y*0.56+reef*1.3));
+              vec3 col=sand + uGlow*(0.115*line+0.052*penumbra)*uStrength*pool*detail;
+              // Inlaid circles mark the guide's station. They are fixed to the
+              // floor, visible especially in the high-angle About composition.
+              float edge=clamp(fwidth(r),0.002,0.07);
+              float ring=1.0-smoothstep(0.003,0.009+edge,min(abs(r-0.96),abs(r-1.025)));
+              float angle=atan(p.y,p.x);
+              float angDist=abs(sin(angle*32.0));
+              float ticks=(1.0-smoothstep(0.055,0.12+fwidth(angDist),angDist))*step(0.995,r)*step(r,1.045);
+              float arcs = smoothstep(0.11,0.18,abs(sin(angle*3.0+0.31)));
+              vec3 brass = mix(uGlow*0.11, vec3(0.20,0.15,0.07), step(0.88,sin(angle*3.0)));
+              col=mix(col,col*0.75+brass,clamp(ring*arcs+ticks,0.0,1.0)*detail);
+              col += vec3(0.0,0.014,0.027)*reef*(1.0-uStrength)*near;
+              col=mix(col, uFogC, smoothstep(6.0,25.0,r));
+              gl_FragColor=vec4(col,1.0);
               #include <fog_fragment>
-              // 海底の端を背景の色へつなげる
-              gl_FragColor.rgb = mix(gl_FragColor.rgb, uEdge, smoothstep(40.0, 80.0, r));
+              gl_FragColor.rgb=mix(gl_FragColor.rgb,uEdge,smoothstep(18.0,27.0,r));
+              #include <colorspace_fragment>
             }`
     }));
     mesh.rotation.x = -Math.PI / 2;
@@ -110,15 +127,24 @@ function createFloor() {
 }
 
 function createContactShadow() {
-    // 足元に柔らかい影を落として接地感を出す
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: `varying vec2 vUv;
-            void main(){ float d = length(vUv - 0.5);
-            float a = smoothstep(0.5, 0.0, d) * 0.45 + smoothstep(0.22, 0.0, d) * 0.25;
-            gl_FragColor = vec4(0.0, 0.02, 0.05, a); }`
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), new THREE.ShaderMaterial({
+        uniforms:{uRight:{value:new THREE.Vector2(1,0)},uIllustration:{value:0}},
+        transparent: true, depthWrite: false,
+        vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+        fragmentShader: `varying vec2 vUv; uniform vec2 uRight; uniform float uIllustration;
+            void main(){
+              vec2 p=(vUv-0.5)*1.55;
+              float d=length(p);
+              float live=(1.0-smoothstep(0.0,0.55,d))*0.38+(1.0-smoothstep(0.0,0.20,d))*0.20;
+              // Contact belongs under the two shoe soles, not in the gap between them.
+              float along=dot(p,uRight), across=dot(p,vec2(-uRight.y,uRight.x));
+              vec2 a=vec2((along-0.21)/0.135,across/0.075);
+              vec2 b=vec2((along+0.21)/0.110,across/0.080);
+              float drawn=(1.0-smoothstep(0.0,0.56,d))*0.19
+                         +exp(-dot(a,a))*0.45+exp(-dot(b,b))*0.32;
+              gl_FragColor=vec4(0.005,0.021,0.035,mix(live,drawn,uIllustration));
+              #include <colorspace_fragment>
+            }`
     }));
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.y = FLOOR + 0.005;
@@ -127,42 +153,35 @@ function createContactShadow() {
 
 function createRays(random, count) {
     const { rnd, rr } = random;
-    const uniforms = { uTime: { value: 0 }, uAlpha: { value: 0.3 }, uColor: { value: new THREE.Color(0xcdf2ff) } };
-    const geometry = new THREE.CylinderGeometry(1.1 * S, 3.6 * S, 46 * S, 12, 1, true);
-    phaseAttribute(geometry, count, rnd);
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
-        uniforms,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        vertexShader: `attribute float aPhase; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying float vPhase;
-            void main(){ vUv = uv; vPhase = aPhase; mat4 m = modelViewMatrix * instanceMatrix; vec4 mv = m * vec4(position,1.0);
-            vN = normalize(mat3(m) * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-        fragmentShader: `${WATER_GLSL}
-            uniform float uTime; uniform float uAlpha; uniform vec3 uColor; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying float vPhase;
-            void main(){ float vertical = pow(vUv.y, 1.4);
-            float flicker = 0.72 + 0.28 * sin(uTime*0.5 + vPhase*3.0);
-            float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
-            // 柱の中に細い光の筋を流す
-            float a = vUv.x * 6.28318;
-            float lines = 0.55 + 0.9 * wNoise(vec2(cos(a), sin(a)) * 3.0 + vPhase + uTime * 0.15);
-            float dust = 0.8 + 0.4 * wNoise(vec2(vUv.y * 8.0 - uTime * 0.2, vPhase));
-            gl_FragColor = vec4(uColor, uAlpha * vertical * flicker * edge * lines * dust * 1.3); }`
-    }), count);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 + rr(-0.3, 0.3);
-        // キャラの真上は避けて周囲に立てる
-        const dist = rr(10, 30) * S;
-        dummy.position.set(Math.cos(angle) * dist, 14 * S, Math.sin(angle) * dist);
-        dummy.rotation.set(-0.06, 0, 0.22);
-        dummy.scale.set(rr(0.7, 1.3), 1, rr(0.7, 1.3));
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+    const uniforms={ uTime:{value:0},uAlpha:{value:0.3},uColor:{value:new THREE.Color(0x8be1de)} };
+    const geom=new THREE.PlaneGeometry(1,1,1,1);
+    phaseAttribute(geom,count,rnd);
+    const mesh=new THREE.InstancedMesh(geom,new THREE.ShaderMaterial({
+        uniforms, transparent:true, depthWrite:false, side:THREE.DoubleSide, forceSinglePass:true,
+        blending:THREE.AdditiveBlending,
+        vertexShader:`attribute float aPhase; varying vec2 vUv; varying float vPhase;
+            void main(){ vUv=uv; vPhase=aPhase; vec3 p=position;
+            p.x*=mix(1.30,0.64,uv.y); p.x+=uv.y*0.62;
+            gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.0); }`,
+        fragmentShader:`varying vec2 vUv; varying float vPhase; uniform float uTime,uAlpha; uniform vec3 uColor;
+            void main(){float x=vUv.x + 0.023*sin(uTime*0.23+vPhase+vUv.y*1.9);
+            float envelope=pow(max(sin(clamp(x,0.0,1.0)*3.14159),0.0),2.5);
+            float bands=0.62+0.20*sin(x*12.0+vPhase)+0.14*sin(x*25.0-vPhase);
+            float fade=smoothstep(0.02,0.64,vUv.y)*(1.0-smoothstep(0.89,1.0,vUv.y));
+            gl_FragColor=vec4(uColor,envelope*bands*fade*uAlpha*0.65);
+            #include <colorspace_fragment>
+            }`
+    }),count);
+    const dummy=new THREE.Object3D();
+    for(let i=0;i<count;i++){
+        const angle=(i+0.32)*Math.PI*2/count+rr(-0.13,0.13);
+        const dist=rr(5.3,8.2);
+        dummy.position.set(Math.sin(angle)*dist,2.20,Math.cos(angle)*dist);
+        dummy.rotation.y=angle;
+        dummy.scale.set(rr(1.5,3.3),rr(4.4,5.3),1);
+        dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix);
     }
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 4;
+    mesh.frustumCulled=false; mesh.renderOrder=1;
     return { mesh, uniforms };
 }
 
@@ -173,9 +192,9 @@ function createRocks(random, count) {
     for (let i = 0; i < count; i++) {
         const angle = rnd() * Math.PI * 2;
         const far = rnd() < 0.45;
-        const dist = (far ? rr(40, 52) : rr(26, 36)) * S;
+        const dist = (far ? rr(42, 56) : rr(29, 36)) * S;
         const radius = rr(1.2, 4.2) * S * (far ? 1.7 : 1);
-        const source = new THREE.IcosahedronGeometry(radius, 3);
+        const source = new THREE.IcosahedronGeometry(radius, 2);
         source.deleteAttribute("uv");
         source.deleteAttribute("normal");
         const geometry = mergeVertices(source);
@@ -227,7 +246,7 @@ function createRocks(random, count) {
 function createKelp(random, count) {
     const { rnd, rr } = random;
     const uniforms = { uTime: { value: 0 }, uFogC: { value: new THREE.Color() }, uSun: { value: 1 } };
-    const geometry = new THREE.PlaneGeometry(0.7 * S, 1, 2, 16);
+    const geometry = new THREE.PlaneGeometry(0.9 * S, 1, 2, 12);
     geometry.translate(0, 0.5, 0);
     phaseAttribute(geometry, count, rnd);
     const mesh = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
@@ -238,7 +257,10 @@ function createKelp(random, count) {
         vertexShader: `attribute float aPhase; uniform float uTime; varying vec2 vUv; varying float vPhase; varying float vDist;
             void main(){ vUv = uv; vPhase = aPhase; vec3 p = position;
             // 葉の形に合わせて幅を変える
-            p.x *= 0.35 + 0.65 * sin(uv.y * 3.14159) + 0.15 * sin(uv.y * 30.0 + aPhase);
+            float blade = 0.045 + 0.95 * pow(sin(clamp(uv.y,0.0,1.0)*3.14159),0.75);
+             p.x *= blade * (0.83+0.17*sin(uv.y*17.0+aPhase));
+             p.x += (0.08*sin(uv.y*5.5+aPhase) + 0.17*sin(aPhase))*uv.y;
+             p.z += 0.065*sin(uv.y*6.3+aPhase)*uv.y;
             float bend = pow(uv.y, 2.0);
             vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.0);
             w.x += sin(uTime*0.8 + aPhase + uv.y*2.4) * bend * ${(1.1 * S).toFixed(3)};
@@ -248,27 +270,34 @@ function createKelp(random, count) {
             gl_Position = projectionMatrix * mv; }`,
         fragmentShader: `uniform vec3 uFogC; uniform float uSun; uniform float uTime; varying vec2 vUv; varying float vPhase; varying float vDist;
             void main(){ float x = abs(vUv.x - 0.5) * 2.0;
-            float edge = smoothstep(1.0, 0.8, x);
-            float tip = smoothstep(1.0, 0.9, vUv.y);
+            float edge = 1.0 - smoothstep(0.80, 1.0, x);
+            float tip = 1.0 - smoothstep(0.90, 1.0, vUv.y);
             float tone = 0.8 + 0.4 * sin(vPhase);
-            vec3 c = mix(vec3(0.004, 0.016, 0.014), vec3(0.03, 0.11, 0.07) * tone, vUv.y);
+            vec3 c = mix(vec3(0.005, 0.024, 0.035), vec3(0.025, 0.135, 0.125) * tone, vUv.y);
             // 葉脈と縁の透け
-            c += vec3(0.02, 0.06, 0.04) * smoothstep(0.12, 0.0, x) * vUv.y;
+            c += vec3(0.02, 0.06, 0.04) * (1.0-smoothstep(0.0,0.12,x)) * vUv.y;
             c += vec3(0.02, 0.07, 0.06) * smoothstep(0.5, 0.9, x) * vUv.y * uSun;
             c *= 0.35 + 0.65 * uSun;
             // 遠いほど水の色に溶かす
             c = mix(c, uFogC, smoothstep(6.0, 22.0, vDist) * 0.6);
-            gl_FragColor = vec4(c, 0.92 * edge * tip); }`
+            gl_FragColor = vec4(c, 0.94 * edge * tip);
+             #include <colorspace_fragment>
+             }`
     }), count);
     const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-        const angle = rnd() * Math.PI * 2;
-        const dist = rr(26, 38) * S;
-        dummy.position.set(Math.cos(angle) * dist, FLOOR - 0.05, Math.sin(angle) * dist);
-        dummy.rotation.y = rnd() * Math.PI;
-        dummy.scale.set(rr(0.7, 1.2), rr(4, 9) * S, 1);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
+    const clusters = Math.max(6, Math.ceil(count/7));
+    for (let cl=0,i=0;cl<clusters;cl++) {
+        const angle=(cl+rr(-0.18,0.18))*Math.PI*2/clusters;
+        const dist=rr(6.4,8.8), cx=Math.sin(angle)*dist,cz=Math.cos(angle)*dist;
+        // Keep the usual front views clear around the guide’s face and hands.
+        const height=rr(0.53,1.07)*(Math.cos(angle)<-0.64 ? 0.58 : 1.0);
+        for(let j=0;j<7 && i<count;j++,i++){
+            const yaw=rr(0,Math.PI*2), tilt=rr(-0.48,0.48);
+            dummy.position.set(cx+rr(-0.18,0.18), FLOOR-0.035, cz+rr(-0.18,0.18));
+            dummy.rotation.set(0,yaw,tilt);
+            dummy.scale.set(rr(0.42,0.84),height*rr(0.40,1.0),1);
+            dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix);
+        }
     }
     mesh.frustumCulled = false;
     return { mesh, uniforms };
@@ -277,16 +306,22 @@ function createKelp(random, count) {
 export function createEnvironment(scene, random, density) {
     const sky = createSky();
     const floor = createFloor();
-    const rays = createRays(random, Math.round(12 * density));
+    const shadow = createContactShadow();
+    const rays = createRays(random, Math.max(6, Math.round(10 * density)));
     const rocks = createRocks(random, Math.round(30 * density));
-    const kelp = createKelp(random, Math.round(50 * density));
+    const kelp = createKelp(random, Math.round(140 * density));
     const group = new THREE.Group();
-    group.add(sky.mesh, floor.mesh, createContactShadow(), rays.mesh, rocks.mesh, kelp.mesh);
+    const room=createReadingRoom(density);
+    group.add(room.mesh, sky.mesh, floor.mesh, shadow, rays.mesh, rocks.mesh, kelp.mesh);
     scene.add(group);
     scene.fog = new THREE.FogExp2(0x0b4266, 0.016 / S);
 
     return {
-        update(time, palette, camera) {
+        update(time, palette, camera, illustrated) {
+            room.update(time,palette);
+            const m=camera.matrixWorld.elements;
+            shadow.material.uniforms.uIllustration.value = illustrated ? 1 : 0;
+            shadow.material.uniforms.uRight.value.set(m[0],-m[2]).normalize();
             sky.mesh.position.copy(camera.position);
             sky.uniforms.uTop.value.copy(palette.top);
             sky.uniforms.uMid.value.copy(palette.mid);
