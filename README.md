@@ -89,6 +89,8 @@ BOOTH: <https://coffin299.booth.pm/>
 
 配信用の生成物は別の非公開リポジトリに置き、[デプロイ](.github/workflows/deploy.yml)のときだけ取り込みます。無効の間は、同梱の案内役イラストを表示します。
 
+Pages の Source が **GitHub Actions** になっている必要があります。
+
 1. 非公開リポジトリのルートに `assets/q/` と `assets/figure.png` を置きます。
 2. そのリポジトリだけを対象に、Contents が Read-only の fine-grained トークンを発行します。
 3. このリポジトリの Settings → Secrets and variables → Actions に次を登録します。
@@ -125,7 +127,7 @@ npx serve .
 ### GitHub Pages
 
 1. Settings → Pages → Source を **GitHub Actions** に設定
-2. `main` へプッシュすると自動デプロイ
+2. `main` へプッシュすると自動デプロイ。定期実行のバッジ更新（`update-bot-stats.yml`）で変更があったときも再デプロイされます。ブランチからの公開に戻すとアバターが取り込まれません
 3. 公開URL: `https://coffin299.net/`
 
 ### LLM / SEO ファイル
