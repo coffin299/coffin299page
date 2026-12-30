@@ -92,19 +92,19 @@ BOOTH: <https://coffin299.booth.pm/>
 Pages の Source が **GitHub Actions** になっている必要があります。
 
 1. 非公開リポジトリのルートに `assets/q/` と `assets/figure.png` を置きます。
-2. そのリポジトリだけを対象に、Contents が Read-only の fine-grained トークンを発行します。
+2. SSH鍵を作り、公開鍵をそのリポジトリの Settings → Deploy keys に読み取り専用で登録します。
 3. このリポジトリの Settings → Secrets and variables → Actions に次を登録します。
 
 | 種類 | 名前 | 値 |
 | --- | --- | --- |
-| Secret | `AVATAR_REPO_TOKEN` | 発行したトークン |
+| Secret | `AVATAR_DEPLOY_KEY` | 対応する秘密鍵 |
 | Variable | `AVATAR_REPO` | `owner/repo` |
 | Variable | `AVATAR_ENABLED` | `true` |
 
 4. Actions から「Deploy to GitHub Pages」を実行します。
 
 - 生成物を更新したときも、同じワークフローを再実行します。
-- 取得や [.github/install-avatar.sh](.github/install-avatar.sh) の検査に失敗するとデプロイは止まり、直前の公開状態が残ります。トークンの期限切れにも注意してください。
+- 取得や [.github/install-avatar.sh](.github/install-avatar.sh) の検査に失敗するとデプロイは止まり、直前の公開状態が残ります。
 - 取り下げるときは `AVATAR_ENABLED` を削除して再デプロイします。
 
 ---
