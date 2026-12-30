@@ -78,7 +78,7 @@ export function createUI(actions) {
             $("hud-depth").textContent = `-${meters}m`;
         },
         motion(on) {
-            $("hud-motion").textContent = on ? "動きを止める" : "再開する";
+            $("hud-motion").textContent = on ? "一時停止" : "再開";
         },
         say(line) {
             clearInterval(typeTimer);
@@ -97,7 +97,8 @@ export function createUI(actions) {
                     dialogText.textContent = line.slice(0, count);
                     if (count >= line.length) {
                         clearInterval(typeTimer);
-                        dialogTimer = setTimeout(() => { dialog.hidden = true; }, 3500);
+                        // オチまで読み切れる時間を残して閉じる
+                        dialogTimer = setTimeout(() => { dialog.hidden = true; }, 5000);
                     }
                 }, 45);
             }, 600);
@@ -113,8 +114,16 @@ export function createUI(actions) {
                 return;
             }
             const half = bubble.offsetWidth / 2 + 8;
-            bubble.style.left = Math.max(half, Math.min(window.innerWidth - half, x)) + "px";
-            bubble.style.top = Math.max(140, y) + "px";
+            let left = x;
+            let top = Math.max(140, y);
+            // 寄りの構図で頭上に余白がなければ、画面中央側の横へ逃がす
+            if (y < 140 && window.innerWidth > 800) {
+                const side = x > window.innerWidth / 2 ? -1 : 1;
+                left = x + side * (half + window.innerHeight * 0.14);
+                top = Math.max(150, y + window.innerHeight * 0.16);
+            }
+            bubble.style.left = Math.max(half, Math.min(window.innerWidth - half, left)) + "px";
+            bubble.style.top = top + "px";
         },
         hideSpeech() {
             clearInterval(typeTimer);

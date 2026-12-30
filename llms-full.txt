@@ -16,12 +16,14 @@
 - Profile: https://coffin299.net/photos/coffin299.gif
 - Share card: https://coffin299.net/photos/ogp-card.jpg (1200x630 JPEG for Discord and Twitter)
 - Share source: https://coffin299.net/photos/OGP.png
-- Share title: ごみぃ(coffin299)の肥溜め置き場
+- Share title: ごみぃ(coffin299)｜深海の肥溜めアーカイブ
+- Tagline: Melt dev skills & brains with AI!
+- Tone: 自虐まじりのくだけた文体。見出しはコマンド風の英語ラベルと日本語の組み合わせ
 
 ## About
 
-日々のゲーム体験と日常から生まれる「コレがあったらいいな」のアイデアをLLMを駆使して形にするのが得意。
-プログラミングと3DCGの両方に興味を持ち、新しい技術を学ぶことを楽しんでいる。
+ゲームや日常で思いついた「コレ欲しいな」をLLMに相談し、動くものにするのが得意。
+コードも3DCGも好きで、新しい技術を見つけると手を出している。
 
 ### Skills
 
@@ -33,13 +35,13 @@
 
 - ゲーム（3DCG制作のインスピレーション）
 - 音楽（Discord音楽Bot開発）
-- アイデア実現（日常の課題をAIで形にする）
+- 思いつき実装（「あったらいいな」をAIで形にする）
 
 ## Portfolios
 
 ### VRCast (featured)
 
-VRChat Avatar Streaming Application。アバターを仮想空間から届けるための実験です。
+VRChat Avatar Streaming Application。VRChatのアバターで配信し、仮想空間の外へ届けるための実験。
 - GitHub: https://github.com/coffin299/VRCast
 - DeepWiki: https://deepwiki.com/coffin299/VRCast
 - Website: https://coffin299.github.io/VRCast/
@@ -88,13 +90,14 @@ MikuMikuDanceを使ったキャラクターアニメーション作品。
 
 ## Rendering
 
-- Home page: a 3D avatar stands on the seabed of a procedural aquarium in one WebGL scene. Sections #hero, #about, #skills, #works, #archive, and #contact each have their own motion, expression, camera, and water depth. The idle motion is a loop built from a dedicated pose with added breathing and sway, #about shows a peace-sign pose looking up at an overhead camera, #skills shows a presenting pose with one hand extended, #works shows a palm-up pose introducing the works, #archive shows a thoughtful pose with a hand at the chin, and #contact shows a welcoming pose with both palms offered and a gentle smile; the other motions come from the CC0 KinemIQ Free Animation Pack (Quaternius Universal Animation Library). Custom shaders add per-material avatar shading, rim light, and highlights, plus richer water, seabed caustics, rocks, and deep-sea glow; high quality adds bloom and vignette
-- Home page controls: drag to orbit, Ctrl+wheel or pinch to zoom, tap the avatar for a reaction, and panels for expressions and motions. Still, reduced motion, or a failed load shows the still image assets/figure.png
+- Home page: a 3D avatar stands on the seabed of a procedural aquarium in one WebGL scene. Sections #hero, #about, #skills, #works, #archive, and #contact each have their own motion, expression, camera, and water depth. #about frames the full body, while the other sections use a closer shot that crops the legs. The idle motion is a loop built from a dedicated pose with added breathing and sway, #about shows a peace-sign pose looking up at an overhead camera, #skills shows a presenting pose with one hand extended, #works shows a palm-up pose introducing the works, #archive shows a thoughtful pose with a hand at the chin, and #contact shows a welcoming pose with both palms offered and a gentle smile; the other motions come from the CC0 KinemIQ Free Animation Pack (Quaternius Universal Animation Library). The outfit's belts and braided cords hang under simulated gravity and collide with the body. Custom shaders give the avatar bright, flat anime-style shading per material, depth-based inner lines, a thin dark outline, and antialiasing (MSAA and FXAA), plus richer water, seabed caustics, rocks, and deep-sea glow; high quality adds bloom and vignette to the background
+- Home page layout: on screens wider than 800px, the cards in every section after #hero float on both sides of and behind the centered avatar, fitted to one screen without in-section scrolling. Narrower screens keep a scrollable content panel
+- Home page controls: drag to orbit, Ctrl+wheel or pinch to zoom, tap the avatar to change its expression and show a speech bubble while the body motion keeps playing, and panels for expressions and motions. Still, reduced motion, or a failed load shows a still image (assets/figure.png when the avatar is published, otherwise the site's built-in illustration)
 - The following notes describe the subpages
 - Far layer: assets/background_parallax.png
 - Near layer: assets/background_avator.png, hips locked to the stair in the far plate. Narrower desktop windows shrink the figure so it stays on that stair and inside the view. Phones keep a large cropped figure. Uses the file alpha
 - Fallback still: assets/background.png when Still, prefers-reduced-motion, a layer fails to load, or both WebGPU and WebGL fail
-- Aqua loading screen stays up until the first WebGPU or WebGL frame. It swaps assets/loading1.png and loading2.png in place. It closes immediately for Still, reduced motion, or a failed boot
+- Aqua loading screen stays up until the first WebGPU or WebGL frame. It plays the animated WebP assets/loading-walk.webp in place. It closes immediately for Still, reduced motion, or a failed boot
 - WebGPU uses Three.js r180 compute for the height field, bubbles, dust, plankton, and boids. The library plate is sampled inside the illustration so it stays recognizable, and the avatar is drawn after that pass so the figure stays sharp
 - Low quality reduces particle counts, resolution, and compute rate. WebGL keeps the same scenes with CPU updates and a single fog, distortion, and chromatic aberration pass
 

@@ -10,7 +10,7 @@ node_modules/
 *.vrcaster
 *.bundle
 
-# 公開判断までは生成物もコミットしない
+# 生成物はデプロイ時に取り込むためコミットしない
 assets/q/
 js/avatar/rig.gen.js
 assets/figure.png

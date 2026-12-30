@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>coffin299 - Underwater Archive</title>
-    <meta name="description" content="ごみぃ(coffin299)の肥溜め置き場">
+    <meta name="description" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ。AIと一緒にコードを書き、3DCGをいじり、仮想空間に住んでいます。">
     <meta name="keywords" content="coffin299, ごみぃ, AIプログラマー, 3DCGアーティスト, Discord Bot, LLM, Python, MMD, Unity, VRChat, ポートフォリオ">
     <meta name="author" content="coffin299">
     <meta name="robots" content="index, follow">
@@ -15,22 +15,22 @@
     <link rel="apple-touch-icon" href="photos/icon.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://coffin299.net/">
-    <meta property="og:title" content="ごみぃ(coffin299)の肥溜め置き場">
-    <meta property="og:description" content="AI・開発・3DCG・バーチャルワールド">
+    <meta property="og:title" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ">
+    <meta property="og:description" content="AIと一緒にコードを書き、3DCGをいじり、仮想空間に住んでいます。">
     <meta property="og:image" content="https://coffin299.net/photos/ogp-card.jpg">
     <meta property="og:image:secure_url" content="https://coffin299.net/photos/ogp-card.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="ごみぃ(coffin299)の肥溜め置き場">
-    <meta property="og:site_name" content="ごみぃ(coffin299)の肥溜め置き場">
+    <meta property="og:image:alt" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ">
+    <meta property="og:site_name" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ">
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://coffin299.net/">
-    <meta name="twitter:title" content="ごみぃ(coffin299)の肥溜め置き場">
-    <meta name="twitter:description" content="AI・開発・3DCG・バーチャルワールド">
+    <meta name="twitter:title" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ">
+    <meta name="twitter:description" content="AIと一緒にコードを書き、3DCGをいじり、仮想空間に住んでいます。">
     <meta name="twitter:image" content="https://coffin299.net/photos/ogp-card.jpg">
-    <meta name="twitter:image:alt" content="ごみぃ(coffin299)の肥溜め置き場">
+    <meta name="twitter:image:alt" content="ごみぃ(coffin299)｜深海の肥溜めアーカイブ">
     <meta name="twitter:creator" content="@coffin299">
     <meta name="twitter:site" content="@coffin299">
     <link rel="canonical" href="https://coffin299.net/">
@@ -73,16 +73,21 @@
                 quality = saved;
             }
             document.documentElement.setAttribute("data-quality", quality);
+            // 公開環境ではデプロイ時に印が付く。ローカル確認では常に読み込みを試す
+            if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !document.documentElement.hasAttribute("data-avatar")) {
+                document.documentElement.setAttribute("data-avatar", "local");
+            }
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles/styles.css?v=41">
-    <link rel="stylesheet" href="styles/about.css?v=2">
-    <link rel="stylesheet" href="styles/portfolios.css?v=31">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/styles.css?v=43">
+    <link rel="stylesheet" href="styles/about.css?v=3">
+    <link rel="stylesheet" href="styles/portfolios.css?v=32">
     <link rel="stylesheet" href="styles/contact.css">
-    <link rel="stylesheet" href="styles/avatar.css?v=1">
+    <link rel="stylesheet" href="styles/avatar.css?v=3">
+    <link rel="stylesheet" href="styles/float.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body data-page="home" class="stage-page">
@@ -91,29 +96,38 @@
         <div class="dive-bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="dive-stage">
             <div class="dive-walk" aria-hidden="true">
-                <img src="assets/loading1.png" alt="">
-                <img src="assets/loading2.png" alt="">
+                <img src="assets/loading-walk.webp" width="630" height="900" alt="">
             </div>
             <p class="dive-mark">coffin<span>299</span></p>
-            <p class="dive-line"><span id="dive-status">水面をくぐっています</span><span class="dive-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+            <p class="dive-line"><span id="dive-status">ただいま潜水中</span><span class="dive-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
         </div>
     </div>
     <a class="skip-link" href="#hero">本文へ</a>
     <div class="world stage-world">
         <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
-        <img class="stage-figure" id="stage-figure" src="assets/figure.png" onerror="this.onerror=null; this.classList.add('is-shipped-illustration'); this.src='assets/loading1.png';" alt="" aria-hidden="true">
+        <img class="stage-figure is-shipped-illustration" id="stage-figure" src="assets/loading1.png" alt="" aria-hidden="true">
+        <script>
+            // アバターを配信しているときだけ生成済みの立ち絵へ差し替える
+            if (document.documentElement.hasAttribute("data-avatar")) {
+                (function (img) {
+                    img.onerror = function () { img.onerror = null; img.classList.add("is-shipped-illustration"); img.src = "assets/loading1.png"; };
+                    img.classList.remove("is-shipped-illustration");
+                    img.src = "assets/figure.png";
+                })(document.getElementById("stage-figure"));
+            }
+        </script>
         <div class="stage-vignette" aria-hidden="true"></div>
     </div>
     <header class="nav-float glass">
         <a class="wordmark" href="#hero">coffin<span>299</span></a>
         <nav aria-label="メインナビ">
             <ul class="nav-links">
-                <li><a href="#hero" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#skills" class="nav-link">Skills</a></li>
-                <li><a href="#works" class="nav-link">Works</a></li>
-                <li><a href="#archive" class="nav-link">Archive</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
+                <li><a href="#hero" class="nav-link">home</a></li>
+                <li><a href="#about" class="nav-link">about</a></li>
+                <li><a href="#skills" class="nav-link">skills</a></li>
+                <li><a href="#works" class="nav-link">works</a></li>
+                <li><a href="#archive" class="nav-link">archive</a></li>
+                <li><a href="#contact" class="nav-link">contact</a></li>
             </ul>
         </nav>
         <div class="nav-tools">
@@ -127,12 +141,12 @@
     <main>
         <section class="hero stage-section" id="hero" aria-label="ヒーロー">
             <div class="hero-copy stage-panel">
-                <p class="archive-index"><span aria-hidden="true"></span>Underwater Archive <b>/</b> No. 299</p>
-                <h1>Let's melt our coding skills and brains <em>with AI！</em></h1>
-                <p class="lede">AI-assisted development / 3D &amp; Virtual Worlds</p>
+                <p class="archive-index"><span aria-hidden="true"></span>~/underwater-archive <b>/</b> no.299</p>
+                <h1 lang="en">Melt dev skills<br>&amp; brains <em>with AI!</em></h1>
+                <p class="lede">コードはAIと、ポリゴンは気合で。開発・3DCG・仮想空間の住人です。</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#works">Explore Works</a>
-                    <a class="btn btn-ghost" href="#about">About Me</a>
+                    <a class="btn btn-primary" href="#works">作品をのぞく</a>
+                    <a class="btn btn-ghost" href="#about">中の人を知る</a>
                 </div>
                 <div class="nameplate glass" id="nameplate"></div>
             </div>
@@ -141,15 +155,15 @@
         <section class="band stage-section" id="about" aria-label="About">
             <div class="band-inner stack-gap stage-panel">
                 <header class="section-heading" data-reveal>
-                    <p class="section-kicker">About</p>
-                    <h2>coffin299</h2>
-                    <p>AIプログラマー &amp; 3DCGアーティスト</p>
+                    <p class="section-kicker"><code class="cmd" aria-hidden="true">cat ~/README</code></p>
+                    <h2>中の人について</h2>
+                    <p>脳の一部はAIに外注しています。</p>
                 </header>
                 <div class="profile-block glass" data-reveal>
                     <img src="photos/coffin299.gif" alt="coffin299" class="profile-image">
                     <div>
                         <h3 class="profile-name">coffin299 (ごみぃ)</h3>
-                        <p class="profile-title">AIプログラマー &amp; 3DCGアーティスト</p>
+                        <p class="profile-title">AIプログラマー &amp; 3DCGアーティスト（自称）</p>
                         <div class="social-links">
                             <a class="social-link" href="https://github.com/coffin299" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
                             <a class="social-link" href="https://x.com/coffin299" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fab fa-x-twitter"></i></a>
@@ -158,13 +172,13 @@
                         </div>
                     </div>
                 </div>
-                <p class="intro-text" data-reveal>日々のゲーム体験と日常から生まれる「コレがあったらいいな」のアイデアをLLMを駆使して形にするのが得意です。プログラミングと3DCGの両方に興味を持ち、新しい技術を学ぶことを楽しんでいます。</p>
+                <p class="intro-text" data-reveal>ゲームや日常で「コレ欲しいな」と思ったら、とりあえずLLMに相談します。思いつきを動くものにするのが得意技。コードも3DCGも好きなので、新しい技術を見つけるとつい手を出してしまいます。</p>
                 <div class="focus-grid" data-reveal>
-                    <article class="focus-card glass"><span>01</span><h3>AI-assisted Software Development</h3><p>LLMを使って、日常の「あったらいいな」を動くソフトウェアにします。</p></article>
-                    <article class="focus-card glass"><span>02</span><h3>Discord Bot Development</h3><p>対話、音楽、通知、管理まで、サーバーの中で動くボットを作っています。</p></article>
-                    <article class="focus-card glass"><span>03</span><h3>3DCG / Character Modeling</h3><p>MMDとUnityで、キャラクターの絵作りとアニメーションを続けています。</p></article>
-                    <article class="focus-card glass"><span>04</span><h3>VRChat / Virtual Worlds</h3><p>仮想空間のアバターと、その場で届く表現を探しています。</p></article>
-                    <article class="focus-card glass"><span>05</span><h3>Open Source Projects</h3><p>作ったものはGitHubで公開し、記録として残しています。</p></article>
+                    <article class="focus-card glass"><span>// 01</span><h3>AIと共同開発</h3><p>「あったらいいな」をLLMに投げて、動くソフトにします。相棒は文句を言いません。</p></article>
+                    <article class="focus-card glass"><span>// 02</span><h3>Discord Bot量産</h3><p>会話、音楽、通知、管理。作っていたらサーバーの住人が増えました。</p></article>
+                    <article class="focus-card glass"><span>// 03</span><h3>3DCG・モデリング</h3><p>MMDとUnityでキャラを盛って動かしています。ポリゴンは裏切らない。</p></article>
+                    <article class="focus-card glass"><span>// 04</span><h3>VRChat・仮想空間</h3><p>アバターをいじりつつ、仮想空間ならではの見せ方を探しています。</p></article>
+                    <article class="focus-card glass"><span>// 05</span><h3>オープンソース</h3><p>作ったものはGitHubに放流。黒歴史も立派な記録です。</p></article>
                 </div>
             </div>
         </section>
@@ -172,18 +186,18 @@
         <section class="band stage-section" id="skills" aria-label="Skills">
             <div class="band-inner stack-gap stage-panel">
                 <header class="section-heading" data-reveal>
-                    <p class="section-kicker">Skills</p>
-                    <h2>Toolbox</h2>
+                    <p class="section-kicker"><code class="cmd" aria-hidden="true">ls ~/bin</code></p>
+                    <h2>手持ちの武器</h2>
                 </header>
                 <div class="skills-grid" data-reveal>
-                    <article class="skill-category glass"><h3 class="category-title">プログラミング</h3><div class="skill-tags"><span class="skill-tag">Java</span><span class="skill-tag">C#</span><span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span></div></article>
-                    <article class="skill-category glass"><h3 class="category-title">3DCG</h3><div class="skill-tags"><span class="skill-tag">MMD</span><span class="skill-tag">Unity</span></div></article>
-                    <article class="skill-category glass"><h3 class="category-title">AI・機械学習</h3><div class="skill-tags"><span class="skill-tag">LLM</span><span class="skill-tag">Discord Bot</span><span class="skill-tag">API Integration</span></div></article>
+                    <article class="skill-category glass"><h3 class="category-title">コードを書く</h3><div class="skill-tags"><span class="skill-tag">Java</span><span class="skill-tag">C#</span><span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span></div></article>
+                    <article class="skill-category glass"><h3 class="category-title">ポリゴンをいじる</h3><div class="skill-tags"><span class="skill-tag">MMD</span><span class="skill-tag">Unity</span></div></article>
+                    <article class="skill-category glass"><h3 class="category-title">AIに頼る</h3><div class="skill-tags"><span class="skill-tag">LLM</span><span class="skill-tag">Discord Bot</span><span class="skill-tag">API Integration</span></div></article>
                 </div>
                 <div class="interests-grid" data-reveal>
-                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-gamepad"></i></div><h3>ゲーム</h3><p>様々なジャンルのゲームをプレイし、3DCG制作のインスピレーションを得ています。</p></article>
-                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-music"></i></div><h3>音楽</h3><p>音楽を聴くことが好きで、Discord Botでの音楽再生システムも開発しています。</p></article>
-                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-lightbulb"></i></div><h3>アイデア実現</h3><p>日常の「あったらいいな」をAI技術を使って実際に形にすることが趣味です。</p></article>
+                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-gamepad"></i></div><h3>ゲーム</h3><p>ジャンル問わず遊びます。3DCGの取材ということにしています。</p></article>
+                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-music"></i></div><h3>音楽</h3><p>聴くのが好きすぎて、Discordで流すBotまで作りました。</p></article>
+                    <article class="interest-card glass"><div class="interest-icon"><i class="fas fa-lightbulb"></i></div><h3>思いつき実装</h3><p>「あったらいいな」をAIで形にするのが趣味。現実逃避にも使えます。</p></article>
                 </div>
             </div>
         </section>
@@ -191,16 +205,16 @@
         <section class="band stage-section" id="works" aria-label="Works">
             <div class="band-inner stage-panel">
                 <header class="section-heading" data-reveal>
-                    <p class="section-kicker">Portfolios</p>
-                    <h2>Selected work</h2>
-                    <p>AI技術を活用したプロジェクトと3DCG作品。全文は <a href="pages/portfolios/">作品ページ</a> にもあります。</p>
+                    <p class="section-kicker"><code class="cmd" aria-hidden="true">git push</code></p>
+                    <h2>作ってみたやつ</h2>
+                    <p>AI製のあれこれと3DCG。もっと見たい物好きな方は<a href="pages/portfolios/">作品ページ</a>へ。</p>
                 </header>
                 <div class="card-grid" data-reveal>
                     <article class="project-card project-card-main glass">
-                        <p class="card-kicker">Main / Virtual Worlds</p>
+                        <p class="card-kicker">featured / virtual-worlds</p>
                         <h3>VRCast</h3>
                         <div class="project-tags"><span class="tag">VRChat</span><span class="tag">Streaming</span></div>
-                        <p>VRChat Avatar Streaming Application。アバターを仮想空間から届けるための実験です。</p>
+                        <p>VRChatのアバターで配信するためのアプリ。アバターを仮想空間の外へ連れ出す実験中です。</p>
                         <div class="project-footer">
                             <a class="project-link" href="https://github.com/coffin299/VRCast" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                             <a class="project-link" href="https://deepwiki.com/coffin299/VRCast" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -208,10 +222,10 @@
                         </div>
                     </article>
                     <article class="project-card glass">
-                        <p class="card-kicker">Discord Bot / AI Assistant</p>
+                        <p class="card-kicker">discord-bot / ai</p>
                         <h3>PLANA</h3>
                         <div class="project-tags"><span class="tag">LLM</span><span class="tag">Discord Bot</span><span class="tag">Python</span></div>
-                        <p>Discord上のLLM対話システム。音楽再生、ユーティリティ、レクリエーション機能を備えた多機能ボット。</p>
+                        <p>Discordに住むLLM。おしゃべりに加えて、音楽も便利機能も遊びもこなす働き者です。</p>
                         <div class="project-footer">
                             <a class="project-link" href="https://github.com/coffin299/llmcord-JP-plana" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                             <a class="project-link" href="https://deepwiki.com/coffin299/llmcord-JP-plana" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -219,22 +233,22 @@
                         </div>
                     </article>
                     <article class="project-card glass">
-                        <p class="card-kicker">3D Modeling / VRChat / Character Rendering</p>
+                        <p class="card-kicker">3d / vrchat / render</p>
                         <h3>3DCG Works</h3>
                         <a class="cg-card-link" href="https://www.youtube.com/@coffin2999" target="_blank" rel="noopener noreferrer">
                             <div class="cg-preview">
                                 <video autoplay muted loop playsinline class="cg-image"><source src="photos/akitaken.mp4" type="video/mp4"></video>
                             </div>
                         </a>
-                        <p>MikuMikuDanceを使用した3DCGアニメーション。</p>
+                        <p>MMDで作った3DCGアニメ。レンダリング待ちの間は悟りを開いています。</p>
                         <div class="project-footer">
                             <a class="project-link" href="https://www.youtube.com/@coffin2999" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i> YouTube</a>
                         </div>
                     </article>
                     <article class="project-card glass">
-                        <p class="card-kicker">Experimental Projects / AI / Generative Art</p>
+                        <p class="card-kicker">sandbox / ai / gen-art</p>
                         <h3>Experiments</h3>
-                        <p>自動化、スパム対策、配信向けの表示など、試しに作った小さな道具たちです。</p>
+                        <p>自動化、スパム対策、配信用の表示。思いつきで生えてきた小道具たちです。</p>
                         <div class="project-footer">
                             <a class="project-link" href="https://github.com/coffin299/pokemon_legends_z-a_automation_tool" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Automation</a>
                             <a class="project-link" href="https://github.com/coffin299/discord-bot-spam-blocker" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Spam Blocker</a>
@@ -248,16 +262,16 @@
         <section class="band stage-section" id="archive" aria-label="Archive">
             <div class="band-inner stage-panel">
                 <header class="section-heading" data-reveal>
-                    <p class="section-kicker">Archive</p>
-                    <h2>Archive</h2>
+                    <p class="section-kicker"><code class="cmd" aria-hidden="true">git log</code></p>
+                    <h2>沈んだ過去作</h2>
                 </header>
                 <div class="archive-block">
                     <div class="archive-grid" data-reveal>
                         <article class="archive-card glass">
-                            <p class="project-badge">Main</p>
+                            <p class="project-badge">featured</p>
                             <h3>MOMOKA</h3>
                             <div class="project-tags"><span class="tag">LLM</span><span class="tag">Discord Bot</span><span class="tag">Python</span><span class="tag">Music</span><span class="tag">TTS</span></div>
-                            <p>AIチャット、音楽再生、画像生成、テキスト読み上げ、ゲーム統計、リアルタイム通知などを統合したオールインワン Discord Bot。</p>
+                            <p>AIチャット、音楽、画像生成、読み上げ、ゲーム統計、リアルタイム通知。欲張って全部入りにしたDiscord Bot。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/ProjectMOMOKA" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/ProjectMOMOKA" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -267,7 +281,7 @@
                         <article class="archive-card glass">
                             <h3>ARONA</h3>
                             <div class="project-tags"><span class="tag">Music Bot</span><span class="tag">Discord</span><span class="tag">Python</span></div>
-                            <p>Discord上の簡易音楽再生システム。シンプルで使いやすい音楽ボット。</p>
+                            <p>音楽を流すことに専念したDiscord Bot。機能を盛らなかった貴重な一例です。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/music-bot-arona" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/music-bot-arona" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -277,7 +291,7 @@
                         <article class="archive-card glass">
                             <h3>MedicationManagement</h3>
                             <div class="project-tags"><span class="tag">Health</span><span class="tag">Discord Bot</span><span class="tag">Python</span></div>
-                            <p>誰でも簡単に操作できるDiscord向け服薬管理システム。</p>
+                            <p>お薬の管理はDiscordにおまかせ。誰でもかんたんに使える服薬管理Botです。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/MedicationManagement" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/MedicationManagement" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -287,7 +301,7 @@
                         <article class="archive-card glass">
                             <h3>Pokemon Legends Z-A Automation Tool</h3>
                             <div class="project-tags"><span class="tag">Automation</span><span class="tag">Nintendo Switch</span><span class="tag">Python</span></div>
-                            <p>Nintendo Switch向け自動化ツール。Pokemon Legends Z-A の効率的なプレイをサポート。Ubuntu対応。</p>
+                            <p>Pokemon Legends Z-A を効率よく進めるSwitch向け自動化ツール。がんばるのはPythonの役目。Ubuntu対応。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/pokemon_legends_z-a_automation_tool" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/pokemon_legends_z-a_automation_tool" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -297,7 +311,7 @@
                         <article class="archive-card glass">
                             <h3>Discord Bot Spam Blocker</h3>
                             <div class="project-tags"><span class="tag">Security</span><span class="tag">Discord Bot</span><span class="tag">Python</span></div>
-                            <p>Discordサーバーをスパムから保護するボット。自動検出とフィルタリングを提供。</p>
+                            <p>スパムを自動で見つけて弾く門番Bot。サーバーの治安を守ります。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/discord-bot-spam-blocker" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/discord-bot-spam-blocker" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -307,7 +321,7 @@
                         <article class="archive-card glass">
                             <h3>Discord Chat Viewer for OBS</h3>
                             <div class="project-tags"><span class="tag">OBS</span><span class="tag">Streaming</span><span class="tag">Discord</span></div>
-                            <p>OBS Studio用のDiscordチャット表示ツール。配信画面にチャットを重ねて表示。</p>
+                            <p>DiscordのチャットをOBSの配信画面にそのまま召喚するツール。</p>
                             <div class="project-footer">
                                 <a class="project-link" href="https://github.com/coffin299/Discord-Chat-Viewer-for-OBS" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
                                 <a class="project-link" href="https://deepwiki.com/coffin299/Discord-Chat-Viewer-for-OBS" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> DeepWiki</a>
@@ -322,37 +336,37 @@
         <section class="band stage-section" id="contact" aria-label="Contact">
             <div class="band-inner stage-panel">
                 <header class="section-heading" data-reveal>
-                    <p class="section-kicker">Contact</p>
-                    <h2>Get in touch</h2>
-                    <p>プロジェクトのご相談やコラボレーションのご提案は、以下の連絡先まで。</p>
+                    <p class="section-kicker"><code class="cmd" aria-hidden="true">ssh coffin299</code></p>
+                    <h2>呼び出し口</h2>
+                    <p>相談もコラボのお誘いも歓迎です。下のどこかから呼び出してください。</p>
                 </header>
                 <div class="contact-info-grid" data-reveal>
                     <article class="contact-card glass">
                         <div class="contact-icon"><i class="fab fa-github"></i></div>
                         <h3>GitHub</h3>
-                        <p>プロジェクトのソースコードや開発履歴を確認できます</p>
+                        <p>コードの中身と黒歴史</p>
                         <a class="contact-link" href="https://github.com/coffin299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> @coffin299</a>
                     </article>
                     <article class="contact-card glass">
                         <div class="contact-icon"><i class="fab fa-x-twitter"></i></div>
                         <h3>X</h3>
-                        <p>日常の開発や3DCG作品の投稿をしています</p>
+                        <p>開発と3DCGの垂れ流し先</p>
                         <a class="contact-link" href="https://x.com/coffin299" target="_blank" rel="noopener noreferrer"><i class="fab fa-x-twitter"></i> @coffin299</a>
                     </article>
                     <article class="contact-card glass">
                         <div class="contact-icon"><i class="fab fa-discord"></i></div>
                         <h3>Discord</h3>
-                        <p>ビジネス関連のお問い合わせはこちらまで</p>
+                        <p>お仕事の話はここへどうぞ</p>
                         <a class="contact-link" href="https://discord.com/users/270446628622696449" target="_blank" rel="noopener noreferrer"><i class="fab fa-discord"></i> coffin299</a>
                     </article>
                     <article class="contact-card glass">
                         <div class="contact-icon"><img src="assets/BOOTH_logo.png" alt=""></div>
                         <h3>BOOTH</h3>
-                        <p>作品の頒布ページです</p>
+                        <p>作品を頒布しています</p>
                         <a class="contact-link" href="https://coffin299.booth.pm/" target="_blank" rel="noopener noreferrer">coffin299.booth.pm</a>
                     </article>
                 </div>
-                <p class="closing-line">Light, falling through the surface.</p>
+                <p class="closing-line">// works on my seabed.</p>
                 <div class="visitor-counter">
                     <img src="https://count.getloli.com/get/@coffin299portfolio?theme=moebooru&darkmode=0" alt="Visitor Counter" class="counter-image" onerror="this.style.display='none'">
                 </div>
@@ -367,10 +381,10 @@
         <aside class="stage-hud glass" aria-label="カメラ操作">
             <p class="hud-readout"><span id="hud-section">HERO</span><span id="hud-camera">YAW 0° / PITCH 0°</span><span id="hud-depth">-3m</span></p>
             <div class="hud-buttons">
-                <button type="button" id="hud-spin">1周回す</button>
+                <button type="button" id="hud-spin">ぐるっと一周</button>
                 <button type="button" id="hud-zoom-in" aria-label="拡大">＋</button>
                 <button type="button" id="hud-zoom-out" aria-label="縮小">−</button>
-                <button type="button" id="hud-motion">動きを止める</button>
+                <button type="button" id="hud-motion">一時停止</button>
             </div>
         </aside>
         <div class="stage-dock">
@@ -382,11 +396,12 @@
         </div>
         <p class="stage-bubble" id="stage-bubble" aria-live="polite" hidden></p>
         <div class="stage-dialog glass" id="stage-dialog" aria-live="polite" hidden><span class="dialog-name">coffin299</span><p id="stage-dialog-text"></p></div>
-        <p class="stage-hint">ドラッグで見回す / スクロールでセクション移動<span class="hint-live"> / タップで反応</span><span class="hint-art"> / 案内役：イラスト</span></p>
+        <p class="stage-hint">ドラッグで見回す / スクロールで移動<span class="hint-live"> / つつくと表情が変わる</span><span class="hint-art"> / 本日はイラストが出勤</span></p>
         <nav class="stage-dots" id="stage-dots" aria-label="セクション"></nav>
     </div>
     <script src="js/app.js?v=3"></script>
-    <script type="module" src="js/snap.js?v=1"></script>
-    <script type="module" src="js/stage.js?v=1" onerror="document.body.classList.add('stage-failed'); window.finishDiveLoader && window.finishDiveLoader();"></script>
+    <script type="module" src="js/snap.js?v=3"></script>
+    <script type="module" src="js/float.js?v=1"></script>
+    <script type="module" src="js/stage.js?v=9" onerror="document.body.classList.add('stage-failed'); window.finishDiveLoader && window.finishDiveLoader();"></script>
 </body>
 </html>

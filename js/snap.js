@@ -132,6 +132,10 @@ function step(direction) {
 }
 
 function canScroll(panel, direction) {
+    // カードを浮かせている間はパネル内をスクロールしない
+    if (panel && panel.closest(".is-float")) {
+        return false;
+    }
     if (!panel || panel.scrollHeight <= panel.clientHeight + 2) {
         return false;
     }

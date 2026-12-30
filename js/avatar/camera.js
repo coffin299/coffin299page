@@ -8,7 +8,12 @@ const DEG = Math.PI / 180;
 const PITCH_MIN = -8;
 const PITCH_MAX = 45;
 const ZOOM_MIN = 0.55;
-const ZOOM_MAX = 1.5;
+// 寄りの構図からでも全身まで引けるようにする
+const ZOOM_MAX = 2;
+// これより縦長のデスクトップ画面では、本文に重ならないよう少し引く
+const FIT_ASPECT = 1.6;
+// アバターの頭頂の高さ
+const HEAD_TOP = 1.27;
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wrap = (angle) => ((((angle + 180) % 360) + 360) % 360) - 180;
@@ -36,17 +41,30 @@ export function createCameraRig(camera) {
             yaw: c.yaw,
             pitch: c.pitch,
             distance: c.distance,
-            height: TARGETS[c.target] ?? TARGETS.body,
+            // 数値なら注視点の高さとしてそのまま使う
+            height: typeof c.target === "number" ? c.target : TARGETS[c.target] ?? TARGETS.body,
             x: c.x,
             y: 0
         };
+        if (!mobile) {
+            base.distance *= Math.max(1, FIT_ASPECT / (width / height));
+        }
         // モバイルは画面上部にキャラを収める
         if (mobile) {
             const m = section.mobile || {};
             base.x = 0;
-            base.y = m.y ?? 0.42;
-            base.distance = m.distance ?? Math.max(c.distance, 2.6) * 1.6;
-            base.height = m.height ?? (c.target === "body" ? 0.68 : 0.85);
+            if (typeof c.target === "number") {
+                // 寄りの構図では下半身を本文パネルの裏に隠す
+                base.distance = m.distance ?? c.distance * 1.35;
+                base.height = m.height ?? c.target;
+                // 頭のてっぺんがナビの下に来るよう上下位置を決める
+                const view = 2 * base.distance * Math.tan(20 * DEG);
+                base.y = m.y ?? 1 - 2 * (0.13 + (HEAD_TOP - base.height) / view);
+            } else {
+                base.y = m.y ?? 0.42;
+                base.distance = m.distance ?? Math.max(c.distance, 2.6) * 1.6;
+                base.height = m.height ?? (c.target === "body" ? 0.68 : 0.85);
+            }
         }
         return base;
     }
@@ -80,6 +98,9 @@ export function createCameraRig(camera) {
             if (preset) {
                 go(preset, true);
             }
+        } else if (preset && !mobile) {
+            // 画面比率が変わったら距離だけ合わせ直す
+            to.distance = resolve(preset).distance;
         }
         camera.updateProjectionMatrix();
     }

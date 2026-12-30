@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { createAquarium } from "./aquarium/index.js";
 import { createAvatar } from "./avatar/avatar.js";
 import { createCameraRig } from "./avatar/camera.js";
-import { disposeAvatar, loadAvatar } from "./avatar/loader.js";
+import { disposeAvatar, loadAvatar } from "./avatar/loader.js?v=2";
 import { REACTIONS, sectionFor } from "./avatar/sections.js";
 import { updateShading } from "./avatar/shading.js";
 import { createUI } from "./avatar/ui.js";
@@ -33,6 +33,43 @@ const headPos = new THREE.Vector3();
 const keyOffset = new THREE.Vector3(0.8, 1.5, 0);
 let lights = null;
 let post = null;
+// カードより手前にアバターを重ねるためのキャンバス
+const front = document.createElement("canvas");
+front.className = "stage-front";
+front.setAttribute("aria-hidden", "true");
+front.hidden = true;
+document.querySelector("main").after(front);
+const frontContext = front.getContext("2d");
+const subject = {
+    backdrop(draw) {
+        // 背景だけを描く
+        avatar.object.visible = false;
+        draw();
+        avatar.object.visible = true;
+    },
+    isolate(draw) {
+        // 水族館を隠してアバターだけを描く
+        aquarium.group.visible = false;
+        draw();
+        aquarium.group.visible = true;
+    },
+    overlay(draw) {
+        // つついたときの泡はアバターより手前に出す
+        camera.layers.set(1);
+        draw();
+        camera.layers.set(0);
+    },
+    capture: null
+};
+
+function captureFront() {
+    if (front.width !== canvas.width || front.height !== canvas.height) {
+        front.width = canvas.width;
+        front.height = canvas.height;
+    }
+    frontContext.clearRect(0, 0, front.width, front.height);
+    frontContext.drawImage(canvas, 0, 0);
+}
 
 const ui = createUI({
     avatar: () => avatar,
@@ -63,7 +100,8 @@ function fail(error) {
 }
 
 function build() {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    // 切り抜きを透過で書き出せるようアルファ付きにする
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 1, 0.05, 120);
@@ -163,6 +201,15 @@ async function loadModel() {
         ui.loaded();
     } catch (error) {
         console.warn("アバターを読み込めなかったため画像を表示します", error);
+        // 途中まで組み上がったアバターを残さない
+        if (avatar) {
+            scene.remove(avatar.object);
+            avatar = null;
+        }
+        if (loaded) {
+            disposeAvatar(loaded);
+            loaded = null;
+        }
         ui.failed();
         await showIllustratedGuide();
     }
@@ -197,6 +244,9 @@ function onSection(event) {
 
 function isStage(target) {
     // 本文パネルや操作UIの上ではカメラを動かさない
+    if (target instanceof Element && target.closest(".is-float")) {
+        return !target.closest(".float-item");
+    }
     return !(target instanceof Element && target.closest(".stage-panel, .nav-float, .stage-hud, .stage-dock, .stage-dots, a, button"));
 }
 
@@ -214,7 +264,7 @@ function hitAvatar(x, y) {
 function react() {
     const r = REACTIONS[reaction % REACTIONS.length];
     reaction += 1;
-    avatar.play(r.motion);
+    // 再生中の体のモーションは止めず、表情だけ一時的に変える
     avatar.flashFace(r.face, 2.2);
     ui.bubble(r.line);
     avatar.head.getWorldPosition(headPos);
@@ -347,13 +397,35 @@ function tick(now) {
             avatar.update(dt);
             updateLook();
         }
-        // 高品質のときだけポストエフェクトを掛ける
-        if (tier === "high") {
+        // カードを浮かせている間だけアバターを手前にも描く
+        const layered = document.documentElement.dataset.float === "on" && Boolean(section.float) && Boolean(avatar || illustratedGuide);
+        front.hidden = !layered;
+        if (avatar) {
+            // アバターの線画とアンチエイリアスはどの画質でも掛け、ブルームは高品質だけ
+            subject.capture = layered ? captureFront : null;
+            post.render(scene, camera, subject, tier === "high");
+        } else if (tier === "high" && !layered) {
             post.render(scene, camera);
         } else {
-            renderer.render(scene, camera);
+            if (layered) {
+                // イラストの切り抜きは背景を透明にして描く
+                renderer.setClearAlpha(0);
+                subject.isolate(() => renderer.render(scene, camera));
+                captureFront();
+            }
+            if (tier === "high") {
+                post.render(scene, camera);
+            } else {
+                // 通常の画面は従来どおり不透明にする
+                renderer.setClearAlpha(1);
+                renderer.render(scene, camera);
+                renderer.setClearAlpha(0);
+            }
         }
         canvas.style.filter = rig.progress < 1 ? `blur(${(Math.sin(rig.progress * Math.PI) * 2.5).toFixed(2)}px)` : "";
+        if (layered) {
+            front.style.filter = canvas.style.filter;
+        }
         hudClock += dt;
         if (hudClock > 0.1) {
             hudClock = 0;
@@ -377,6 +449,7 @@ function start() {
 function stop() {
     cancelAnimationFrame(frameId);
     frameId = 0;
+    front.hidden = true;
 }
 
 function sync() {

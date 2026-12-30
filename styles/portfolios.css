@@ -51,21 +51,20 @@
 }
 
 .card-kicker,
-.project-badge,
-.section-title {
+.project-badge {
     position: relative;
     z-index: 1;
-}
-
-.card-kicker,
-.project-badge {
     display: inline-block;
     margin-bottom: 0.45rem;
-    color: var(--accent);
-    font-size: 0.75rem;
-    font-weight: 650;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font: 700 0.72rem/1.5 var(--font-mono);
+    letter-spacing: 0.04em;
+}
+
+/* コメント行のように見せる */
+.card-kicker::before,
+.project-badge::before {
+    content: "// ";
+    opacity: 0.6;
 }
 
 .project-card p,
@@ -76,6 +75,13 @@
     z-index: 1;
     margin-top: 0.7rem;
     color: var(--text-secondary);
+}
+
+/* 本文用の色指定より優先してラベルを光らせる */
+article .card-kicker,
+article .project-badge {
+    margin-top: 0;
+    color: var(--accent);
 }
 
 .project-tags,
@@ -101,9 +107,9 @@
 }
 
 .project-features h4 {
-    font-size: 0.82rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
     color: var(--accent-strong);
     margin-bottom: 0.35rem;
 }
@@ -123,13 +129,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-}
-
-.section-title {
-    margin: 2rem 0 0.9rem;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 2.8rem);
-    font-weight: 500;
 }
 
 .cg-card-link {

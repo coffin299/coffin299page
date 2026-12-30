@@ -150,6 +150,12 @@ const tags = labels.map((s) => { const l=document.createElement("label"); l.text
 const qs = new URLSearchParams(location.search), num = (k) => Number(qs.get(k) || 0);
 const state = { deep: num("deep"), yaw: num("yaw"), bend: num("bend"), morph: num("morph"), high: num("high") };
 let post;
+// 本番と同じく、見本を別の層に描いて線とアンチエイリアスを付ける
+const background = scene.background;
+const subject = {
+    backdrop(draw) { stage.visible = false; draw(); stage.visible = true; },
+    isolate(draw) { scene.background = null; draw(); scene.background = background; }
+};
 function render(overrides = {}) {
     Object.assign(state,overrides);
     const w=frame.clientWidth,h=frame.clientHeight; gl.setSize(w,h,false);
@@ -158,7 +164,7 @@ function render(overrides = {}) {
     updateShading(0,camera,{caustic:state.deep ? 0.1 : 1});
     if (state.high) {
         post ||= createPost(gl);
-        post.render(scene, camera);
+        post.render(scene, camera, subject);
     } else {
         gl.render(scene,camera);
     }

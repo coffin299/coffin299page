@@ -11,6 +11,7 @@ Allow: /js/
 Disallow: /.git/
 Disallow: /.github/
 Disallow: /scripts/
+Disallow: /assets/q/
 Disallow: /requirements.txt
 
 Sitemap: https://coffin299.net/sitemap.xml

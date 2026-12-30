@@ -1,0 +1,189 @@
+/* アバターの背面にカードを浮かせるレイアウト。重なり順は 水族館 < カード < アバター */
+
+.stage-front {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.stage-front[hidden],
+.stage-failed .stage-front { display: none; }
+
+/* 中央のアバターを挟んで左右に列を置く */
+html[data-float="on"] .stage-section.is-float {
+    --gap: min(38vh, 27vw);
+    justify-content: center;
+    padding: 5rem 3.5vw 6rem;
+}
+
+html[data-float="on"] .stage-section.is-float .stage-panel {
+    width: min(100%, 1800px);
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+    overflow: visible;
+    pointer-events: none;
+    perspective: 1400px;
+}
+
+/* 中身を移したあとの空の入れ物 */
+html[data-float="on"] .is-float .stage-panel > :not(.float-col) { display: none; }
+
+.float-col {
+    --dir: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    /* 縮めるときは横幅を保ち、広げるときは幅も一緒に広げる */
+    max-width: calc(30rem / min(var(--fit, 1), 1));
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    zoom: var(--fit, 1);
+}
+
+.float-col[data-col="left"] { margin-left: auto; align-items: flex-end; }
+.float-col[data-col="right"] { --dir: -1; margin-right: auto; align-items: flex-start; }
+
+.float-item {
+    --push: 0px;
+    width: 100%;
+    /* 内側を奥へ倒し、アバターを囲む弧にする */
+    transform: perspective(1100px)
+        translate3d(calc(var(--fx, 0) * -8px + var(--push) * var(--dir)), calc(var(--fy, 0) * -6px), 0)
+        rotateY(calc((10 + var(--fx, 0) * 3) * 1deg * var(--dir)))
+        rotateX(calc(var(--fy, 0) * -3deg));
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    animation: float-bob 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -1.3s);
+}
+
+/* 互い違いに寄せて、一部をアバターの背中へ潜らせる */
+article.float-item:nth-child(odd) { --push: -1rem; width: 95%; }
+article.float-item:nth-child(even) { --push: 2.6rem; width: 95%; }
+
+html[data-float="on"] .is-float .stage-panel .float-item { margin: 0; }
+
+html[data-float="on"] .is-float .stage-panel article.float-item,
+html[data-float="on"] .is-float .stage-panel .profile-block.float-item {
+    pointer-events: auto;
+    padding: 0.7rem 1rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    background: rgba(6, 26, 46, 0.5);
+}
+
+/* アバター側の余白を広げ、文字やリンクが隠れにくくする */
+html[data-float="on"] .is-float .float-col[data-col="left"] article.float-item { padding-right: 1.6rem; }
+html[data-float="on"] .is-float .float-col[data-col="right"] article.float-item { padding-left: 2.2rem; }
+html[data-float="on"] .is-float .float-col[data-col="left"] article.float-item:nth-child(even) { padding-right: 3.6rem; }
+html[data-float="on"] .is-float .float-col[data-col="right"] article.float-item:nth-child(even) { padding-left: 4.2rem; }
+html[data-float="on"] .is-float .float-col[data-col="left"] :is(.section-heading, .intro-text).float-item { padding-right: 1.5rem; }
+
+html[data-float="on"] .is-float article.float-item:hover {
+    transform: perspective(1100px) translate3d(calc(var(--push) * var(--dir) - 1rem * var(--dir)), -4px, 30px);
+}
+
+html[data-float="on"] .is-float .stage-panel article.float-item h3 { font-size: 1.35rem; overflow-wrap: anywhere; }
+html[data-float="on"] .is-float .stage-panel :is(.focus-card, .interest-card, .skill-category).float-item h3 { font-size: 1.05rem; }
+html[data-float="on"] .is-float .stage-panel .project-card-main.float-item h3 { font-size: 2rem; }
+html[data-float="on"] .is-float .profile-name { font-size: 1.35rem; }
+
+.float-item.section-heading { animation: none; transform: none; }
+.float-item.section-heading a { pointer-events: auto; }
+html[data-float="on"] .is-float .section-heading h2 { font-size: 2rem; }
+html[data-float="on"] .is-float .section-heading p:not(.section-kicker),
+html[data-float="on"] .is-float .intro-text {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    text-shadow: 0 1px 3px rgba(0, 10, 22, 0.95), 0 0 12px rgba(0, 10, 22, 0.9);
+}
+.float-item.intro-text { animation: none; transform: none; }
+
+/* 縦に詰めるための調整 */
+.focus-card.float-item > span { float: right; margin: 0.15rem 0 0 0.5rem; }
+.float-item .skill-tags,
+.float-item .project-tags { margin-top: 0.4rem; gap: 0.3rem; }
+.float-item :is(.skill-tag, .tag) { padding: 0.08rem 0.5rem; font-size: 0.72rem; }
+.float-item .card-kicker,
+.float-item .project-badge { margin-bottom: 0.2rem; }
+html[data-float="on"] .is-float .float-item > p:not(.card-kicker, .project-badge) { margin-top: 0.4rem; }
+html[data-float="on"] .is-float .profile-block { grid-template-columns: 4rem 1fr; gap: 0.9rem; }
+html[data-float="on"] .is-float .profile-image { width: 4rem; height: 4rem; }
+.float-item .profile-title { margin: 0.1rem 0 0.4rem; }
+html[data-float="on"] .is-float .float-item .project-footer { margin-top: 0.5rem; gap: 0.35rem; }
+html[data-float="on"] .is-float .float-item .project-link { min-height: 1.9rem; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
+
+/* 過去作はタグとリンクを横に並べて高さを抑える */
+html[data-float="on"] .is-float .stage-panel .archive-card.float-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0;
+    padding-block: 0.55rem;
+    font-size: 0.82rem;
+}
+.archive-card.float-item > * { flex: 1 0 100%; }
+.archive-card.float-item > .project-badge { flex: 0 0 auto; order: -1; }
+.archive-card.float-item > h3 { flex: 1 1 auto; }
+.archive-card.float-item > .project-tags { order: 2; flex: 1 1 9rem; }
+.archive-card.float-item > .project-footer { order: 3; flex: 0 0 auto; }
+html[data-float="on"] .is-float .stage-panel .archive-card.float-item h3 { font-size: 1.15rem; line-height: 1.25; margin: 0; }
+html[data-float="on"] .is-float .archive-card.float-item .project-link { min-height: 1.7rem; padding: 0.1rem 0.55rem; font-size: 0.74rem; }
+
+/* アイコンは見出しの横に置く */
+html[data-float="on"] .is-float .stage-panel :is(.interest-card, .contact-card).float-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.8rem;
+    align-items: center;
+}
+.float-item :is(.interest-icon, .contact-icon) { grid-row: span 3; margin: 0; }
+.float-item .interest-icon { font-size: 1.3rem; }
+:is(.interest-card, .contact-card).float-item > :not(.interest-icon, .contact-icon) { grid-column: 2; justify-self: start; }
+html[data-float="on"] .is-float .contact-card.float-item p { margin: 0.3rem 0 0.5rem; }
+
+/* 動画は説明の横に並べる */
+html[data-float="on"] .is-float .stage-panel article.float-item:has(.cg-card-link) {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    column-gap: 0.8rem;
+    align-content: start;
+}
+.float-item:has(.cg-card-link) > * { grid-column: 1 / -1; }
+.float-item:has(.cg-card-link) > .cg-card-link { grid-column: 1; grid-row: span 2; margin-top: 0.5rem; }
+.float-item:has(.cg-card-link) > .cg-card-link ~ * { grid-column: 2; }
+.float-item .cg-preview { margin-bottom: 0; }
+
+html[data-float="on"] .is-float .closing-line { font-size: 1rem; text-align: left; }
+html[data-float="on"] .is-float .visitor-counter.float-item { justify-content: flex-start; animation: none; }
+html[data-float="on"] .is-float .visitor-counter .counter-image { width: min(260px, 100%); }
+
+/* 左右の背景を少し落としてカードを読みやすくする */
+html[data-float="on"] .stage-page[data-side="split"] .stage-vignette {
+    background: linear-gradient(90deg, rgba(3, 15, 32, 0.6), transparent 32%, transparent 68%, rgba(3, 15, 32, 0.6));
+}
+
+/* 入場は奥から手前へ */
+html[data-float="on"] .stage-section.is-float.is-active .stage-panel > .float-col {
+    animation: float-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+
+@keyframes float-in {
+    from { opacity: 0; transform: translate3d(calc(var(--dir) * 12%), calc(var(--enter, 1) * 40px), -260px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* transform と干渉しないよう translate で漂わせる */
+@keyframes float-bob {
+    0%, 100% { translate: 0 -4px; }
+    50% { translate: 0 5px; }
+}

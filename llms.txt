@@ -2,16 +2,16 @@
 
 > AIプログラマー & 3DCGアーティスト。水没した図書館を背景にしたポートフォリオ。
 
-coffin299（ごみぃ）の個人サイトです。GitHub Pages で公開しています。正規URLは https://coffin299.net/ です。タブアイコンは https://coffin299.net/photos/icon.png 、プロフィールは https://coffin299.net/photos/coffin299.gif 、共有カードは https://coffin299.net/photos/ogp-card.jpg （1200×630、Discord と Twitter 向け）、元絵は https://coffin299.net/photos/OGP.png 、共有タイトルは「ごみぃ(coffin299)の肥溜め置き場」です。
+coffin299（ごみぃ）の個人サイトです。GitHub Pages で公開しています。正規URLは https://coffin299.net/ です。タブアイコンは https://coffin299.net/photos/icon.png 、プロフィールは https://coffin299.net/photos/coffin299.gif 、共有カードは https://coffin299.net/photos/ogp-card.jpg （1200×630、Discord と Twitter 向け）、元絵は https://coffin299.net/photos/OGP.png 、共有タイトルは「ごみぃ(coffin299)｜深海の肥溜めアーカイブ」です。キャッチコピーは「Melt dev skills & brains with AI!」で、サイト内の文章は自虐まじりのくだけた文体です。
 
-トップページは3Dの水族館で、アバターがセクションごとに案内します。アバターと水族館は独自シェーダーで描きます。下層ページの背景は奥の図書室と透過アバターの二層です。WebGPU で波紋、コースティクス、光芒、泡、塵、プランクトン、魚群を描き、失敗時は WebGL、それも失敗したら一枚絵 `assets/background.png` に戻します。品質は Auto / Low / Still です。最初の描画が終わるまでは水色のロード画面を出します。`assets/loading1.png` と `loading2.png` を交互に出して、その場で歩きます。Still と失敗時は出しません。
+トップページは3Dの水族館で、アバターがセクションごとに案内します。PCではAbout以降のカードがアバターの左右と背面に浮かびます。アバターと水族館は独自シェーダーで描き、アバターには輪郭線とアンチエイリアスを付けます。下層ページの背景は奥の図書室と透過アバターの二層です。WebGPU で波紋、コースティクス、光芒、泡、塵、プランクトン、魚群を描き、失敗時は WebGL、それも失敗したら一枚絵 `assets/background.png` に戻します。品質は Auto / Low / Still です。最初の描画が終わるまでは水色のロード画面を出します。アニメーションWebP `assets/loading-walk.webp` がその場で歩きます。Still と失敗時は出しません。
 
 ## Pages
 
 - [Home](https://coffin299.net/): 3Dアバターが案内する Hero / About / Skills / Works / Archive / Contact
-- [About](https://coffin299.net/pages/about/): プロフィール、スキル、興味関心
-- [Portfolios](https://coffin299.net/pages/portfolios/): Discord Bot / 3DCG 作品一覧
-- [Contact](https://coffin299.net/pages/contact/): GitHub / X / Discord / BOOTH の連絡先
+- [About](https://coffin299.net/pages/about/): 「中の人について」。プロフィール、スキル、興味関心
+- [Portfolios](https://coffin299.net/pages/portfolios/): 「作ってみたやつ」。Discord Bot / 3DCG 作品一覧
+- [Contact](https://coffin299.net/pages/contact/): 「呼び出し口」。GitHub / X / Discord / BOOTH の連絡先
 
 ## Projects
 

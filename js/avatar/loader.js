@@ -7,36 +7,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyShading } from "./shading.js";
 
 const BASIS_PATH = "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/";
-
-function unpack(rig, onProgress) {
-    return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL("./unpack.worker.js", import.meta.url));
-        worker.onmessage = (event) => {
-            const message = event.data;
-            // 進捗通知だけなら待ち続ける
-            if (message.progress !== undefined) {
-                onProgress(Math.min(message.progress, 1));
-                return;
-            }
-            worker.terminate();
-            if (message.error) {
-                reject(new Error(message.error));
-            } else {
-                resolve(message.data);
-            }
-        };
-        worker.onerror = (event) => {
-            worker.terminate();
-            reject(new Error(event.message || "worker"));
-        };
-        worker.postMessage({
-            base: new URL(rig.dir, document.baseURI).href,
-            parts: rig.parts,
-            a: rig.a,
-            b: rig.b
-        });
-    });
-}
+const DATA_DIR = new URL("../../assets/q/", import.meta.url).href;
 
 function gradientMap(low = 150, mid = 205) {
     // 影を柔らかく2段に分けるグラデーション
@@ -46,32 +17,6 @@ function gradientMap(low = 150, mid = 205) {
     texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
     return texture;
-}
-
-function restoreGeometry(material, entry, outline, face = false) {
-    const matrix = new THREE.Matrix4().fromArray(entry.m);
-    const normal = new THREE.Matrix3().fromArray(entry.n);
-    material.onBeforeCompile = (shader) => {
-        shader.uniforms.uRestore = { value: matrix };
-        shader.uniforms.uRestoreN = { value: normal };
-        // モーフ適用後、スキニング前に座標を戻す
-        let vertex = "uniform mat4 uRestore;\nuniform mat3 uRestoreN;\n" + shader.vertexShader;
-        vertex = vertex.replace("#include <morphnormal_vertex>", "#include <morphnormal_vertex>\nobjectNormal = normalize(uRestoreN * objectNormal);");
-        vertex = vertex.replace("#include <morphtarget_vertex>", "#include <morphtarget_vertex>\ntransformed = (uRestore * vec4(transformed, 1.0)).xyz;");
-        // 輪郭はスキニング後の法線方向へ膨らませ、目の周りは描かない
-        if (outline) {
-            vertex = "attribute float _outline;\nvarying float vOutline;\n" + vertex.replace("#include <skinning_vertex>",
-                "#include <skinning_vertex>\nvOutline = _outline;\ntransformed += normalize(objectNormal) * 0.0005 * _outline;");
-            shader.fragmentShader = "varying float vOutline;\n" + shader.fragmentShader.replace("#include <clipping_planes_fragment>",
-                "#include <clipping_planes_fragment>\nif (vOutline < 0.5) discard;");
-        }
-        shader.vertexShader = vertex;
-        // 輪郭以外は質感ごとの陰影を付ける
-        if (!outline) {
-            applyShading(shader, entry.k || 0, face);
-        }
-    };
-    material.customProgramCacheKey = () => (outline ? "restore-outline" : "restore");
 }
 
 function toonMaterial(source, entry, gradient, face) {
@@ -85,6 +30,10 @@ function toonMaterial(source, entry, gradient, face) {
         opacity: source.opacity,
         fog: false
     });
+    // 斜めから見た模様のちらつきを抑える
+    if (source.map) {
+        source.map.anisotropy = 4;
+    }
     // 透過部分は奥の描画を隠さない
     if (source.transparent) {
         material.depthWrite = false;
@@ -95,18 +44,27 @@ function toonMaterial(source, entry, gradient, face) {
         material.emissive.copy(source.emissive);
     }
     // 目以外の顔は陰影を控えめにする
-    if (entry.m && entry.n) {
-        restoreGeometry(material, entry, false, face && entry.k !== 4);
-    } else {
-        material.onBeforeCompile = (shader) => applyShading(shader, entry.k || 0, face && entry.k !== 4);
-        material.customProgramCacheKey = () => "direct-toon";
+    material.onBeforeCompile = (shader) => applyShading(shader, entry.k || 0, face && entry.k !== 4);
+    material.customProgramCacheKey = () => "direct-toon";
+    // 変換済みモデルでは、読み込み側が材質へ処理を足す
+    if (entry.attach) {
+        entry.attach(material);
     }
     return material;
 }
 
 function outlineFor(mesh, entry) {
     const material = new THREE.MeshToonMaterial({ color: 0x000000, emissive: 0x4a3a48, side: THREE.BackSide, fog: false });
-    restoreGeometry(material, entry, true);
+    material.onBeforeCompile = (shader) => {
+        // 輪郭はスキニング後の法線方向へ膨らませ、目の周りは描かない
+        shader.vertexShader = "attribute float _a0;\nvarying float vOutline;\n" + shader.vertexShader.replace("#include <skinning_vertex>",
+            "#include <skinning_vertex>\nvOutline = _a0;\ntransformed += normalize(objectNormal) * 0.0005 * _a0;");
+        // 輪郭メッシュの上には深度差の線を重ねない
+        shader.fragmentShader = "varying float vOutline;\nlayout(location = 1) out highp vec4 gEdge;\n" + shader.fragmentShader.replace("#include <clipping_planes_fragment>",
+            "#include <clipping_planes_fragment>\nif (vOutline < 0.5) discard;\ngEdge = vec4(0.0, 0.0, 0.0, 1.0);");
+    };
+    material.customProgramCacheKey = () => "outline";
+    entry.attach(material);
     const shell = new THREE.SkinnedMesh(mesh.geometry, material);
     shell.bind(mesh.skeleton, mesh.bindMatrix);
     shell.frustumCulled = false;
@@ -128,23 +86,20 @@ function surfaceKind(name) {
     return 0;
 }
 
-async function loadDirect(renderer, onProgress) {
+async function withLoader(renderer, run) {
     const ktx2 = new KTX2Loader().setTranscoderPath(BASIS_PATH).detectSupport(renderer);
     const loader = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
-    let gltf;
     try {
-        for (const name of ["avatar.glb", "ash-avatar.glb"]) {
-            try {
-                gltf = await loader.loadAsync(new URL("../../private-assets/" + name, import.meta.url).href,
-                    (event) => { if (event.total) onProgress(event.loaded / event.total * 0.9); });
-                break;
-            } catch (error) {
-                if (name === "ash-avatar.glb") throw error;
-            }
-        }
+        return await run(loader);
     } finally {
         ktx2.dispose();
     }
+}
+
+async function loadDirect(renderer, onProgress) {
+    // 変換元のマスターはモーションを持たないため、確認用に置いたGLBだけを読む
+    const gltf = await withLoader(renderer, (loader) => loader.loadAsync(new URL("../../private-assets/avatar.glb", import.meta.url).href,
+        (event) => { if (event.total) onProgress(event.loaded / event.total * 0.9); }));
     const gradient = gradientMap();
     const faceGradient = gradientMap(215, 238);
     const originals = new Set();
@@ -176,33 +131,36 @@ async function loadDirect(renderer, onProgress) {
 }
 
 export async function loadAvatar(renderer, onProgress) {
+    // 配信が有効なときだけ印が付く。無効な間は取得を試みない
+    const release = document.documentElement.dataset.avatar;
+    if (!release) {
+        throw new Error("avatar disabled");
+    }
+    // モーションと表情を使える変換済みモデルを優先する
+    let boot;
     try {
-        return await loadDirect(renderer, onProgress);
+        boot = (await import(DATA_DIR + "boot.js?v=" + encodeURIComponent(release))).default;
     } catch (error) {
-        console.info("Direct GLB unavailable; trying packed avatar", error);
+        // ローカルで変換済みモデルがないときだけ、確認用のGLBを直接読む
+        if (release !== "local") {
+            throw error;
+        }
+        console.info("変換済みアバターがないため確認用GLBを探します", error);
+        return loadDirect(renderer, onProgress);
     }
-
-    const rig = (await import("./rig.gen.js")).default;
-    const data = await unpack(rig, (value) => onProgress(value * 0.9));
-    const ktx2 = new KTX2Loader().setTranscoderPath(BASIS_PATH).detectSupport(renderer);
-    const loader = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
-    let gltf;
-    try {
-        gltf = await loader.parseAsync(data, "");
-    } finally {
-        ktx2.dispose();
-    }
+    const data = await boot({
+        THREE,
+        base: DATA_DIR,
+        parse: (buffer) => withLoader(renderer, (loader) => loader.parseAsync(buffer, "")),
+        onProgress: (value) => onProgress(value * 0.9)
+    });
     const gradient = gradientMap();
     const faceGradient = gradientMap(215, 238);
     const groups = {};
-    for (const [group, entries] of Object.entries(rig.meshes)) {
+    for (const [group, entries] of Object.entries(data.groups)) {
         groups[group] = [];
         for (const entry of entries) {
-            const mesh = gltf.scene.getObjectByName(entry.id);
-            // 対応表と合わないメッシュは無視する
-            if (!mesh || !mesh.isSkinnedMesh) {
-                continue;
-            }
+            const mesh = entry.mesh;
             const source = mesh.material;
             mesh.material = toonMaterial(source, entry, group === "face" ? faceGradient : gradient, group === "face");
             // 青白く見えやすい顔の肌に血色を足す
@@ -214,13 +172,13 @@ export async function loadAvatar(renderer, onProgress) {
             mesh.renderOrder = source.transparent ? 2 : 1;
             groups[group].push(mesh);
             // 輪郭は顔の肌だけに付ける
-            if (entry.o && mesh.geometry.getAttribute("_outline")) {
+            if (entry.o && mesh.geometry.getAttribute("_a0")) {
                 mesh.add(outlineFor(mesh, entry));
             }
         }
     }
     onProgress(1);
-    return { rig, root: gltf.scene, groups, gradients: [gradient, faceGradient] };
+    return { rig: data.rig, root: data.root, groups, gradients: [gradient, faceGradient] };
 }
 
 export function disposeAvatar(avatar) {

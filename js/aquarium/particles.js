@@ -98,6 +98,8 @@ export function createParticles(scene, random, density) {
     const nBurst = 160;
     const burst = points(scene, nBurst, { map: bubble, size: 0.06, opacity: 0.9 }, clock, rnd);
     burst.renderOrder = 8;
+    // アバターを別層で描くとき、泡だけを上に重ねられるようにする
+    burst.layers.enable(1);
     const burstData = Array.from({ length: nBurst }, () => ({ x: 0, y: -100, z: 0, vx: 0, vy: 0, vz: 0, life: 0 }));
     let cursor = 0;
 

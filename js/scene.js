@@ -72,7 +72,7 @@ async function boot() {
     let loaded = null;
     try {
         // WebGPU があれば先にそれを起こし、無ければ描画準備とだけ伝える
-        diveStatus(navigator.gpu ? "WebGPU を準備しています" : "描画を準備しています");
+        diveStatus(navigator.gpu ? "WebGPU を叩き起こしています" : "GPU を叩き起こしています");
         loaded = await loadRenderer(canvas);
         if (id !== session || !motionAllowed()) {
             loaded.renderer.dispose();
@@ -83,7 +83,7 @@ async function boot() {
             }
             return;
         }
-        diveStatus(loaded.mode === "webgpu" ? "WebGPU で水を描いています" : "WebGL で水を描いています");
+        diveStatus(loaded.mode === "webgpu" ? "WebGPU で水を注いでいます" : "WebGL で水を注いでいます");
         const THREE = loaded.THREE;
         const renderer = loaded.renderer;
         const mode = loaded.mode;
@@ -106,7 +106,7 @@ async function boot() {
             }
             return;
         }
-        diveStatus("図書室に光を通しています");
+        diveStatus("図書室の電気をつけています");
         const waves = createWaves(THREE, mode, settings.wave);
         const photo = createPhoto(THREE, mode, plates, waves, worldScene, avatarScene);
         const caustics = createCaustics(THREE, mode, waves, worldScene);
@@ -122,7 +122,7 @@ async function boot() {
             }
             return;
         }
-        diveStatus("泡を浮かべています");
+        diveStatus("泡を量産しています");
         const pointer = { x: 0, y: 0.2, sx: 0, sy: 0.2, active: false, movedAt: 0 };
         const look = { x: 0, y: 0 };
         const pointerUv = { x: 0.5, y: 0.5, lx: 0.5, ly: 0.5 };

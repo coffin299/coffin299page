@@ -27,11 +27,38 @@ jobs:
 
     - name: Guard private assets
       run: |
-        if git ls-files | grep -iE '(^private-assets/|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
-          echo "Raw model files must not be deployed." >&2
+        if git ls-files | grep -iE '(^private-assets/|^assets/q/|^assets/figure\.png$|^js/avatar/rig\.gen\.js$|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
+          echo "Private or generated avatar files must not be committed." >&2
           exit 1
         fi
-      
+
+    # 設定が欠けたまま取得先を誤らないよう先に確かめる
+    - name: Check avatar settings
+      if: vars.AVATAR_ENABLED == 'true'
+      env:
+        AVATAR_REPO: ${{ vars.AVATAR_REPO }}
+        HAS_TOKEN: ${{ secrets.AVATAR_REPO_TOKEN != '' }}
+      run: |
+        if [ -z "$AVATAR_REPO" ] || [ "$HAS_TOKEN" != "true" ]; then
+          echo "AVATAR_REPO and AVATAR_REPO_TOKEN are required." >&2
+          exit 1
+        fi
+
+    - name: Fetch avatar assets
+      if: vars.AVATAR_ENABLED == 'true'
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ vars.AVATAR_REPO }}
+        token: ${{ secrets.AVATAR_REPO_TOKEN }}
+        path: .avatar-src
+        persist-credentials: false
+
+    - name: Install avatar assets
+      if: vars.AVATAR_ENABLED == 'true'
+      run: |
+        bash .github/install-avatar.sh .avatar-src .
+        rm -rf .avatar-src
+
     - name: Setup Pages
       uses: actions/configure-pages@v4
       

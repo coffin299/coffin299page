@@ -56,9 +56,8 @@ html[data-snap="off"] .stage-figure.is-shipped-illustration, .stage-failed .stag
     align-items: center;
     gap: .7em;
     color: #dcf3e9;
-    font: 600 .64rem/1.6 ui-monospace, Consolas, monospace;
-    letter-spacing: .17em;
-    text-transform: uppercase;
+    font: 700 .74rem/1.6 var(--font-mono);
+    letter-spacing: .06em;
     margin: 0 0 1.0rem;
 }
 .archive-index span { width: 2.6em; height: 1px; background: #9cc7bc; }
@@ -69,8 +68,10 @@ html[data-snap="off"] .stage-figure.is-shipped-illustration, .stage-failed .stag
 
 .stage-page .nav-link {
     padding: 0.4rem 0.6rem;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
 }
+
+.stage-page .hero-actions .btn { font-family: var(--font-heading); font-weight: 700; }
 
 /* スナップ中のセクション */
 html[data-snap="on"],
@@ -138,9 +139,10 @@ html[data-snap="on"] .stage-section.is-active .stage-panel > :nth-child(n + 4) {
 html[data-snap="on"] .stage-panel > * { flex-shrink: 0; }
 html[data-snap="on"] .stack-gap { gap: 0.9rem; }
 html[data-snap="on"] .section-heading { margin-bottom: 0.8rem; }
-html[data-snap="on"] .section-heading h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
-html[data-snap="on"] .section-heading p { margin-top: 0.4rem; }
-html[data-snap="on"] .hero h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); }
+html[data-snap="on"] .section-heading h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+html[data-snap="on"] .section-heading p:not(.section-kicker) { margin-top: 0.4rem; }
+/* 短くなったキャッチコピーは大きめに見せる */
+html[data-snap="on"] .hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.9rem); }
 html[data-snap="on"] .hero-actions { margin-top: 1.2rem; }
 html[data-snap="on"] .profile-block,
 html[data-snap="on"] .intro-text,
@@ -154,6 +156,8 @@ html[data-snap="on"] .card-grid,
 html[data-snap="on"] .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
 html[data-snap="on"] .stage-panel article { padding: 0.85rem 1rem; font-size: 0.9rem; }
 html[data-snap="on"] .stage-panel article h3 { font-size: 1.45rem; }
+/* 日本語見出しは欧文より一回り小さくする */
+html[data-snap="on"] .stage-panel :is(.focus-card, .interest-card, .skill-category) h3 { font-size: 1.1rem; }
 html[data-snap="on"] .project-card-main h3 { font-size: 2.2rem; }
 html[data-snap="on"] .project-link,
 html[data-snap="on"] .contact-link { min-height: 2.1rem; padding: 0.3rem 0.8rem; font-size: 0.82rem; }
@@ -178,7 +182,7 @@ html[data-snap="on"] .stage-section[data-side="split"] .contact-info-grid {
     align-content: center;
 }
 html[data-snap="on"] .stage-section[data-side="split"] .contact-card { pointer-events: auto; }
-html[data-snap="on"] .stage-section[data-side="split"] .closing-line { grid-column: 1; margin: 0; font-size: 1.6rem; text-align: left; }
+html[data-snap="on"] .stage-section[data-side="split"] .closing-line { grid-column: 1; margin: 0; font-size: 1.1rem; text-align: left; }
 html[data-snap="on"] .stage-section[data-side="split"] .visitor-counter { grid-column: 2; grid-row: 3; padding: 0; justify-content: flex-end; }
 html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); }
 
@@ -192,10 +196,10 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
 .nameplate:empty { display: none; }
 .nameplate > * { position: relative; z-index: 1; }
 .nameplate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.nameplate-level { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+.nameplate-level { color: var(--accent); font: 700 0.85rem var(--font-mono); }
 .nameplate-meta { color: var(--text-secondary); font-size: 0.82rem; margin: 0.2rem 0 0.6rem; white-space: pre-wrap; }
 .nameplate-stats { display: grid; gap: 0.35rem; }
-.nameplate-stats div { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; font-size: 0.72rem; letter-spacing: 0.1em; }
+.nameplate-stats div { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; font: 500 0.72rem/1.5 var(--font-mono); letter-spacing: 0.06em; }
 .nameplate-stats i { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) calc(var(--value) * 100%), rgba(255, 255, 255, 0.12) 0); }
 
 /* ステージUI */
@@ -229,7 +233,7 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     display: flex;
     gap: 0.8rem;
     margin-bottom: 0.45rem;
-    font: 600 0.7rem/1.4 ui-monospace, Consolas, monospace;
+    font: 700 0.7rem/1.4 var(--font-mono);
     color: var(--accent);
     letter-spacing: 0.06em;
 }
@@ -254,9 +258,10 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
 
 .stage-dialog {
     position: absolute;
-    bottom: 2.6rem;
+    /* 寄った構図で体を隠しすぎないよう下端に寄せる */
+    bottom: 2.4rem;
     left: 72%;
-    width: min(24rem, 34vw);
+    width: min(22rem, 30vw);
     transform: translateX(-50%);
     padding: 0.7rem 1rem;
     border-radius: var(--radius-sm);
@@ -266,7 +271,8 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
 .stage-page[data-side="right"] .stage-dialog { left: 26%; bottom: 6.6rem; }
 .stage-page[data-side="split"] .stage-dialog { left: 50%; }
 .stage-dialog > * { position: relative; z-index: 1; }
-.dialog-name { color: var(--accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; }
+.dialog-name { color: var(--accent); font: 700 0.72rem/1.6 var(--font-mono); letter-spacing: 0.06em; }
+.dialog-name::before { content: "> "; }
 #stage-dialog-text { min-height: 1.6em; }
 
 .stage-bubble {
@@ -300,7 +306,7 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font: 600 0.72rem ui-monospace, Consolas, monospace;
+    font: 700 0.72rem var(--font-mono);
     color: var(--accent);
 }
 .stage-page[data-side="right"] .stage-loading { left: 25%; }
@@ -334,17 +340,20 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
 .avatar-failed .stage-dialog { display: none; }
 .stage-page:not(.has-avatar) .hint-live, .stage-page:not(.has-illustration) .hint-art { display: none; }
 
+/* 寄った構図でも文字が読めるよう影を付ける */
+.stage-hint { text-shadow: 0 1px 3px rgba(0, 10, 22, 1), 0 0 8px rgba(0, 10, 22, 0.9); }
+
 @media (max-width: 1100px) {
     .stage-hint { display: none; }
 }
 
 @media (max-width: 800px) {
     html[data-snap="on"] .stage-page[data-side] .stage-vignette { background: linear-gradient(0deg, rgba(3,16,29,.42), transparent 60%); }
-    .archive-index { font-size: .57rem; margin-bottom: .55rem; }
+    .archive-index { font-size: .64rem; margin-bottom: .55rem; }
     .stage-page { --hud-space: 4.6rem; }
     .stage-page .nav-float { gap: 0.3rem; padding: 0.3rem; }
     .stage-page .nav-links { justify-content: space-between; gap: 0; }
-    .stage-page .nav-link { padding: 0.25rem 0.3rem; font-size: 0.72rem; }
+    .stage-page .nav-link { padding: 0.25rem 0.3rem; font-size: 0.7rem; }
     .stage-page .social-link,
     .stage-page .quality-toggle { height: 1.8rem; }
     .stage-page .social-link { width: 1.8rem; }
@@ -372,13 +381,14 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
     html[data-snap="on"] .stage-section[data-side="split"] .contact-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.6rem; }
     html[data-snap="on"] .stage-section[data-side="split"] .closing-line { margin: 0.8rem 0; }
     html[data-snap="on"] .stage-section[data-side="split"] .visitor-counter { justify-content: center; }
-    html[data-snap="on"] .hero h1 { font-size: 1.6rem; }
+    html[data-snap="on"] .hero h1 { font-size: 2rem; }
     html[data-snap="on"] .lede { margin-top: 0.5rem; font-size: 0.85rem; }
-    html[data-snap="on"] .section-heading h2 { font-size: 1.7rem; }
+    html[data-snap="on"] .section-heading h2 { font-size: 1.5rem; }
     html[data-snap="on"] .card-grid,
     html[data-snap="on"] .archive-grid { grid-template-columns: 1fr; }
     html[data-snap="on"] .stage-panel article { padding: 0.7rem; font-size: 0.8rem; }
     html[data-snap="on"] .stage-panel article h3 { font-size: 1.15rem; }
+    html[data-snap="on"] .stage-panel :is(.focus-card, .interest-card, .skill-category) h3 { font-size: 0.95rem; }
     html[data-snap="on"] .btn { min-height: 2.2rem; font-size: 0.85rem; }
     .nameplate { margin-top: 0.8rem; max-width: none; padding: 0.6rem 0.8rem; }
 
@@ -396,6 +406,7 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
     .dock-buttons { flex-direction: column; align-items: stretch; }
     .dock-panel { width: 11rem; max-height: 30dvh; }
     .stage-dialog,
-    .stage-page[data-side] .stage-dialog { left: 0.5rem; top: 6.4rem; bottom: auto; transform: none; width: 9.5rem; padding: 0.45rem 0.6rem; font-size: 0.72rem; }
+    /* 顔に重ならないよう本文パネルのすぐ上に置く */
+    .stage-page[data-side] .stage-dialog { left: 50%; top: auto; bottom: calc(var(--hud-space) + 44dvh + 0.4rem); transform: translateX(-50%); width: min(20rem, calc(100% - 1.2rem)); padding: 0.4rem 0.7rem; font-size: 0.75rem; }
     .stage-dots { display: none; }
 }

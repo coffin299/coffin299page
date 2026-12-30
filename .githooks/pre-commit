@@ -1,6 +1,6 @@
 #!/bin/sh
 # 素のモデルファイルや非公開素材がステージされていたらコミットを止める
-blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^private-assets/|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)')
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^private-assets/|^assets/q/|^assets/figure\.png$|^js/avatar/rig\.gen\.js$|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)')
 if [ -n "$blocked" ]; then
   echo "公開できないファイルが含まれています:" >&2
   echo "$blocked" >&2

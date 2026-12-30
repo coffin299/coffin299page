@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reject raw model files
         run: |
-          if git ls-files | grep -iE '(^private-assets/|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
-            echo "Raw model files must not be committed." >&2
+          if git ls-files | grep -iE '(^private-assets/|^assets/q/|^assets/figure\.png$|^js/avatar/rig\.gen\.js$|\.(glb|gltf|vrm|fbx|vrcaster|bundle)$)'; then
+            echo "Private or generated avatar files must not be committed." >&2
             exit 1
           fi

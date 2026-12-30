@@ -20,6 +20,7 @@ export function createAquarium(scene, density) {
     let time = 0;
 
     return {
+        group,
         palette,
         setDepth(value, immediate = false) {
             goal = value;

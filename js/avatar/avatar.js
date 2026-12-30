@@ -37,7 +37,7 @@ export function createAvatar(loaded) {
         face[name] = 0;
     }
 
-    const springs = createSprings(root, rig.springs);
+    const springs = createSprings(root, rig.springs, bones);
 
     let loop = LOOPS.idle;
     let loopTime = 0;
@@ -241,6 +241,8 @@ export function createAvatar(loaded) {
             // 初回表示ではTポーズを見せずに姿勢を確定する
             fade = 1;
             sampleMotion(0);
+            // 上着に付いた紐も正しい位置から垂らす
+            updateFollowers();
             holder.updateMatrixWorld(true);
             springs.reset();
         }
