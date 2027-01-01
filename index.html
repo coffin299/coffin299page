@@ -10,7 +10,7 @@
     <meta name="author" content="coffin299">
     <meta name="robots" content="index, follow">
     <meta name="language" content="ja">
-    <meta name="theme-color" content="#041422">
+    <meta name="theme-color" content="#04192c">
     <link rel="icon" href="photos/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="photos/icon.png">
     <meta property="og:type" content="website">
@@ -81,13 +81,13 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/styles.css?v=43">
     <link rel="stylesheet" href="styles/about.css?v=3">
     <link rel="stylesheet" href="styles/portfolios.css?v=32">
     <link rel="stylesheet" href="styles/contact.css">
-    <link rel="stylesheet" href="styles/avatar.css?v=3">
-    <link rel="stylesheet" href="styles/float.css?v=1">
+    <link rel="stylesheet" href="styles/avatar.css?v=4">
+    <link rel="stylesheet" href="styles/float.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body data-page="home" class="stage-page">
@@ -118,7 +118,7 @@
         </script>
         <div class="stage-vignette" aria-hidden="true"></div>
     </div>
-    <header class="nav-float glass">
+    <header class="nav-float">
         <a class="wordmark" href="#hero">coffin<span>299</span></a>
         <nav aria-label="メインナビ">
             <ul class="nav-links">
@@ -135,20 +135,20 @@
             <a class="social-link" href="https://x.com/coffin299" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fab fa-x-twitter"></i></a>
             <a class="social-link" href="https://discord.com/users/270446628622696449" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="fab fa-discord"></i></a>
             <a class="social-link" href="https://coffin299.booth.pm/" target="_blank" rel="noopener noreferrer" aria-label="BOOTH"><img src="assets/BOOTH_logo.png" alt=""></a>
-            <button id="quality-toggle" class="quality-toggle" type="button" aria-pressed="false">Auto</button>
+            <button id="quality-toggle" class="quality-toggle" type="button" title="描画品質を切り替える" aria-pressed="false">Auto</button>
         </div>
     </header>
     <main>
-        <section class="hero stage-section" id="hero" aria-label="ヒーロー">
+        <section class="hero stage-section" id="hero" aria-labelledby="hero-name">
             <div class="hero-copy stage-panel">
-                <p class="archive-index"><span aria-hidden="true"></span>~/underwater-archive <b>/</b> no.299</p>
-                <h1 lang="en">Melt dev skills<br>&amp; brains <em>with AI!</em></h1>
-                <p class="lede">コードはAIと、ポリゴンは気合で。開発・3DCG・仮想空間の住人です。</p>
+                <p class="hero-role">自称AIプログラマー &amp; 3DCGアーティスト</p>
+                <h1 id="hero-name">ごみぃ</h1>
+                <p class="hero-handle"><strong>coffin299</strong>仮想空間の住人</p>
+                <p class="lede">コードはAIと、<em>ポリゴンは気合で。</em></p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#works">作品をのぞく</a>
-                    <a class="btn btn-ghost" href="#about">中の人を知る</a>
+                    <a class="btn btn-primary" href="#works">作品をのぞく<i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+                    <a class="btn btn-ghost" href="#about">中の人を知る<i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
-                <div class="nameplate glass" id="nameplate"></div>
             </div>
         </section>
 
@@ -162,8 +162,11 @@
                 <div class="profile-block glass" data-reveal>
                     <img src="photos/coffin299.gif" alt="coffin299" class="profile-image">
                     <div>
-                        <h3 class="profile-name">coffin299 (ごみぃ)</h3>
-                        <p class="profile-title">AIプログラマー &amp; 3DCGアーティスト（自称）</p>
+                        <!-- スクリプトが無効な場合も名前と肩書きを表示する -->
+                        <div class="nameplate" id="nameplate">
+                            <h3 class="profile-name">coffin299 (ごみぃ)</h3>
+                            <p class="profile-title">AIプログラマー &amp; 3DCGアーティスト（自称）</p>
+                        </div>
                         <div class="social-links">
                             <a class="social-link" href="https://github.com/coffin299" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
                             <a class="social-link" href="https://x.com/coffin299" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fab fa-x-twitter"></i></a>
@@ -378,12 +381,12 @@
             <span class="stage-loading-bar"><i id="stage-loading-fill"></i></span>
             <span id="stage-loading-text">0%</span>
         </div>
-        <aside class="stage-hud glass" aria-label="カメラ操作">
+        <aside class="stage-hud" aria-label="カメラ操作">
             <p class="hud-readout"><span id="hud-section">HERO</span><span id="hud-camera">YAW 0° / PITCH 0°</span><span id="hud-depth">-3m</span></p>
             <div class="hud-buttons">
-                <button type="button" id="hud-spin">ぐるっと一周</button>
-                <button type="button" id="hud-zoom-in" aria-label="拡大">＋</button>
-                <button type="button" id="hud-zoom-out" aria-label="縮小">−</button>
+                <button type="button" id="hud-spin" aria-label="ぐるっと一周" title="ぐるっと一周"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
+                <button type="button" id="hud-zoom-in" aria-label="拡大" title="拡大">＋</button>
+                <button type="button" id="hud-zoom-out" aria-label="縮小" title="縮小">−</button>
                 <button type="button" id="hud-motion">一時停止</button>
             </div>
         </aside>
@@ -400,7 +403,7 @@
         <nav class="stage-dots" id="stage-dots" aria-label="セクション"></nav>
     </div>
     <script src="js/app.js?v=3"></script>
-    <script type="module" src="js/snap.js?v=3"></script>
+    <script type="module" src="js/snap.js?v=4"></script>
     <script type="module" src="js/float.js?v=1"></script>
     <script type="module" src="js/stage.js?v=9" onerror="document.body.classList.add('stage-failed'); window.finishDiveLoader && window.finishDiveLoader();"></script>
 </body>

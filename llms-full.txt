@@ -17,7 +17,7 @@
 - Share card: https://coffin299.net/photos/ogp-card.jpg (1200x630 JPEG for Discord and Twitter)
 - Share source: https://coffin299.net/photos/OGP.png
 - Share title: ごみぃ(coffin299)｜深海の肥溜めアーカイブ
-- Tagline: Melt dev skills & brains with AI!
+- Tagline: コードはAIと、ポリゴンは気合で。
 - Tone: 自虐まじりのくだけた文体。見出しはコマンド風の英語ラベルと日本語の組み合わせ
 
 ## About
@@ -91,6 +91,7 @@ MikuMikuDanceを使ったキャラクターアニメーション作品。
 ## Rendering
 
 - Home page: a 3D avatar stands on the seabed of a procedural aquarium in one WebGL scene. Sections #hero, #about, #skills, #works, #archive, and #contact each have their own motion, expression, camera, and water depth. #about frames the full body, while the other sections use a closer shot that crops the legs. The idle motion is a loop built from a dedicated pose with added breathing and sway, #about shows a peace-sign pose looking up at an overhead camera, #skills shows a presenting pose with one hand extended, #works shows a palm-up pose introducing the works, #archive shows a thoughtful pose with a hand at the chin, and #contact shows a welcoming pose with both palms offered and a gentle smile; the other motions come from the CC0 KinemIQ Free Animation Pack (Quaternius Universal Animation Library). The outfit's belts and braided cords hang under simulated gravity and collide with the body. Custom shaders give the avatar bright, flat anime-style shading per material, depth-based inner lines, a thin dark outline, and antialiasing (MSAA and FXAA), plus richer water, seabed caustics, rocks, and deep-sea glow; high quality adds bloom and vignette to the background
+- Hero greeting: the 3D avatar smiles at the camera with the right hand on the hip and waves twice with the left hand at the start of each idle loop.
 - Home page layout: on screens wider than 800px, the cards in every section after #hero float on both sides of and behind the centered avatar, fitted to one screen without in-section scrolling. Narrower screens keep a scrollable content panel
 - Home page controls: drag to orbit, Ctrl+wheel or pinch to zoom, tap the avatar to change its expression and show a speech bubble while the body motion keeps playing, and panels for expressions and motions. Still, reduced motion, or a failed load shows a still image (assets/figure.png when the avatar is published, otherwise the site's built-in illustration)
 - The following notes describe the subpages

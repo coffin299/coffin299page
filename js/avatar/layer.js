@@ -2,7 +2,8 @@
 
 import * as THREE from "three";
 
-const INK = "vec3(0.17, 0.18, 0.25)";
+// 色面から浮かない濃紺の線で、明るい髪と水槽の境界を引き締める
+const INK = "vec3(0.09, 0.12, 0.24)";
 
 function pass(vertexShader, fragmentShader, uniforms) {
     return new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
@@ -95,8 +96,8 @@ export function createAvatarLayer(renderer, vertexShader, draw) {
             inked.setSize(width, height);
             ink.uniforms.uTexel.value.set(1 / width, 1 / height);
             uniforms.uTexel.value.set(1 / width, 1 / height);
-            // 線の太さは画面の高さに合わせる
-            ink.uniforms.uWidth.value = Math.max(1, height / 800);
+            // 高解像度でも輪郭を保ち、低解像度では細部を潰さない
+            ink.uniforms.uWidth.value = Math.max(1, height / 670);
         },
         render(scene, camera, isolate) {
             renderer.setRenderTarget(layer);

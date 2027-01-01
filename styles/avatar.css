@@ -1,7 +1,103 @@
 /* トップページの3Dステージとスナップ式レイアウト */
 
 .stage-page {
-    --hud-space: 7.5rem;
+    /* 深海の紺から水面のシアンまでをステージ共通の配色にする */
+    --ink: #04192c;
+    --bg-deep: var(--ink);
+    --bg-glass: rgb(4 25 44 / 87%);
+    --text-primary: #f2fcff;
+    --text-secondary: #c2e3f5;
+    --accent: #5de4ff;
+    --accent-strong: #baf3ff;
+    --line: rgb(137 226 255 / 30%);
+    --radius: 0;
+    --radius-sm: 0;
+    --font-display: var(--font-body);
+    --gutter: clamp(1.5rem, 5vw, 8rem);
+    --hud-space: 6rem;
+    --cut: polygon(0 0, calc(100% - 0.8rem) 0, 100% 0.8rem, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.8rem));
+}
+
+.stage-page :is(a, button):focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 3px;
+}
+
+/* 共通のガラス表現は下層ページに残し、ステージでは反射を抑える */
+.stage-page .glass {
+    box-shadow: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.stage-page .glass::before { content: none; }
+.stage-page .stage-panel article:hover { border-color: var(--accent); }
+.stage-page .stage-panel h3 { font-weight: 700; overflow-wrap: anywhere; }
+.stage-page :is(.social-link, .quality-toggle, .skill-tag, .tag, .contact-icon, .profile-image, .cg-preview) {
+    border-radius: 0;
+}
+.stage-page :is(.contact-link, .project-link) {
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    font-weight: 600;
+}
+.stage-page :is(.social-link, .quality-toggle, .contact-link, .project-link):hover {
+    border-color: var(--accent);
+    background: rgb(93 228 255 / 14%);
+}
+.stage-page .cmd {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-shadow: 0 1px 5px #000;
+}
+.stage-page .cmd::before { opacity: 1; }
+
+/* ナビと見出しの左端を揃え、画面の両端まで暗い帯を敷く */
+.stage-page .nav-float {
+    top: 0;
+    left: 0;
+    width: 100%;
+    transform: none;
+    padding: 0.85rem var(--gutter);
+    gap: clamp(1rem, 4vw, 5rem);
+    background: rgb(4 25 44 / 96%);
+    border-radius: 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+.stage-page .wordmark {
+    display: flex;
+    align-items: center;
+    font: 700 1.25rem/1 var(--font-mono);
+    letter-spacing: -0.07em;
+}
+.stage-page .wordmark::before {
+    content: "";
+    width: 0.72em;
+    height: 1em;
+    margin-right: 0.55em;
+    border-inline: 0.26em solid var(--accent);
+    transform: skew(-17deg);
+}
+.stage-page .nav-links { gap: clamp(0.8rem, 2vw, 2rem); }
+.stage-page .nav-link {
+    padding: 0.45rem 0;
+    font: 700 0.9rem/1.5 var(--font-mono);
+    border-radius: 0;
+    background: transparent;
+}
+.stage-page .nav-link:is(:hover, .active) { color: var(--accent); }
+.stage-page .nav-link.active { box-shadow: inset 0 -2px var(--accent); }
+.stage-page .nav-tools .social-link { background: none; border: 0; }
+.stage-page .nav-tools .social-link:hover { color: var(--accent); }
+.stage-page .quality-toggle { margin-left: 0.6rem; font-weight: 700; }
+
+@media (min-width: 801px) and (max-width: 1000px) {
+    .stage-page .nav-float { padding-inline: 2.5vw; gap: 1rem; }
+    .stage-page .nav-links { gap: 1.4vw; }
+    .stage-page .nav-tools { gap: 0; }
+    .stage-page .nav-link { font-size: 0.8rem; }
 }
 
 .stage-world {
@@ -34,10 +130,9 @@ html[data-snap="on"] .stage-page.has-avatar:not(.stage-failed) .stage-figure { o
 html[data-snap="off"] .stage-page .stage-figure { opacity: 0.55; left: 78%; }
 .stage-failed .world-canvas { display: none; }
 
-/* The spotlight belongs to the guide. Keep a quiet edge behind each text column
-   without dimming the opposite glass or coating the whole screen in a scrim. */
+/* 文字側だけを暗くして、アバターの明るさを保つ */
 html[data-snap="on"] .stage-page[data-side="left"] .stage-vignette {
-    background: linear-gradient(90deg, rgba(3, 15, 32, .75), rgba(4, 18, 31, .29) 43%, transparent 64%);
+    background: linear-gradient(90deg, var(--ink), transparent 70%), linear-gradient(0deg, var(--ink), transparent 18%);
 }
 html[data-snap="on"] .stage-page[data-side="right"] .stage-vignette {
     background: linear-gradient(270deg, rgba(4, 17, 30, .69), rgba(6, 21, 30, .23) 44%, transparent 65%);
@@ -46,32 +141,133 @@ html[data-snap="on"] .stage-page.has-illustration.has-scene:not(.stage-failed) .
 .stage-page { --still-scene: url("../assets/background_parallax.png"); }
 .stage-page:has(.stage-figure.is-shipped-illustration) { --still-scene: url("../assets/background.png"); }
 html[data-snap="off"] .stage-world, .stage-failed .stage-world {
-    background: linear-gradient(90deg, rgba(3,16,29,.83), rgba(3,16,29,.44)), var(--still-scene) 64% center / cover;
+    background: linear-gradient(90deg, rgb(4 25 44 / 88%), rgb(4 25 44 / 25%)), var(--still-scene) 64% center / cover;
 }
 html[data-snap="off"] .stage-figure.is-shipped-illustration, .stage-failed .stage-figure.is-shipped-illustration {
     display: none; /* the bundled still already contains its seated guide */
 }
-.archive-index {
+
+/* 斜めの境界と測深線を本文側に置き、右側の水槽はドラッグできるままにする */
+.stage-page .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-inline: var(--gutter);
+}
+.stage-page .hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 48% 0 -16%;
+    transform: skew(-12deg);
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 100% 0%, #139ad55e, transparent 60%),
+        linear-gradient(90deg, var(--ink) 25%, transparent 98%),
+        repeating-linear-gradient(90deg, transparent 0 5.5rem, #ffffff0c 5.5rem calc(5.5rem + 1px)),
+        repeating-linear-gradient(0deg, transparent 0 5.5rem, #ffffff09 5.5rem calc(5.5rem + 1px)),
+        linear-gradient(155deg, #0b4065, var(--ink) 78%);
+    border-right: 1px solid var(--line);
+    box-shadow: 9px 0 0 #043557aa, 10px 0 0 #9deaff66;
+}
+.stage-page .hero::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 48%;
+    width: 0.55rem;
+    height: 100%;
+    pointer-events: none;
+    transform: skew(-12deg);
+    background: linear-gradient(transparent 15%, var(--accent) 15% 30%, transparent 30% 31%, var(--accent) 31% 33%, transparent 33%);
+}
+.stage-page .hero-copy,
+html[data-snap="on"] .hero .stage-panel {
+    width: min(47vw, 56rem);
+    font-family: var(--font-heading);
+    font-weight: 900;
+}
+.hero-role {
+    width: fit-content;
+    padding: 0.22em 1em 0.3em 0.65em;
+    background: var(--accent-strong);
+    color: var(--ink);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 100%, 0 100%);
+    font-size: clamp(0.85rem, 1.2vw, 1.25rem);
+    line-height: 1.4;
+}
+.stage-page .hero h1 {
+    margin: 0.04em 0 0.08em -0.055em;
+    font: 400 min(14vw, 24dvh, 17rem)/1.18 "Dela Gothic One", var(--font-heading);
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+    text-shadow: none;
+}
+/* 文字の切り抜きが使えない環境では本文色を保つ */
+@supports (background-clip: text) {
+    .stage-page .hero h1 {
+        background: linear-gradient(172deg, white 35%, #99ebff 90%);
+        background-clip: text;
+        color: transparent;
+    }
+}
+.stage-page .hero h1::after {
+    content: "";
+    display: inline-block;
+    width: 0.16em;
+    height: 0.16em;
+    margin-left: 0.06em;
+    background: var(--accent);
+    clip-path: polygon(0 0, 72% 0, 100% 28%, 100% 100%, 0 100%);
+}
+.hero-handle {
     display: flex;
     align-items: center;
-    gap: .7em;
-    color: #dcf3e9;
-    font: 700 .74rem/1.6 var(--font-mono);
-    letter-spacing: .06em;
-    margin: 0 0 1.0rem;
+    gap: 1em;
+    font-size: clamp(0.85rem, 1.15vw, 1.25rem);
+    letter-spacing: 0.12em;
+    color: var(--text-secondary);
 }
-.archive-index span { width: 2.6em; height: 1px; background: #9cc7bc; }
-.archive-index b { color: #e7bd83; }
-.hero h1 em { color: #c4eadd; }
-.stage-page .hero-actions .btn-primary { color: #102e38; background: #b6dfd2; border-color: #d8f1e6; }
-.stage-page .hero-actions .btn-primary:hover, .stage-page .hero-actions .btn-primary:focus-visible { background: #e7f7ee; }
-
-.stage-page .nav-link {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.82rem;
+.hero-handle strong {
+    font: 700 1.55em/1.05 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-right: 0.65em;
+    border-right: 1px solid var(--line);
+    color: var(--text-primary);
 }
-
-.stage-page .hero-actions .btn { font-family: var(--font-heading); font-weight: 700; }
+.stage-page .hero .lede {
+    margin-top: clamp(1rem, 3.5dvh, 2.5rem);
+    color: var(--text-primary);
+    font-size: clamp(1.25rem, 2.45vw, 2.9rem);
+    letter-spacing: -0.045em;
+    line-height: 1.4;
+}
+.stage-page .lede em { color: var(--accent); font-style: normal; white-space: nowrap; }
+.stage-page .hero .hero-actions {
+    margin-top: clamp(1.4rem, 4.5dvh, 3rem);
+    gap: clamp(1.25rem, 2.5vw, 3rem);
+}
+.stage-page .hero-actions .btn {
+    gap: 0.8em;
+    padding: 0.8em 1.5em;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: clamp(0.9rem, 1.1vw, 1.15rem);
+    backdrop-filter: none;
+}
+.stage-page .hero-actions .btn-primary {
+    background: var(--accent);
+    color: var(--ink);
+    clip-path: var(--cut);
+}
+.stage-page .hero-actions .btn-primary:is(:hover, :focus-visible) { background: var(--text-primary); }
+.stage-page .hero-actions .btn-ghost {
+    padding-inline: 0;
+    background: linear-gradient(var(--accent), var(--accent)) left bottom 0.35em / 100% 2px no-repeat;
+}
+.stage-page .btn-ghost:hover { color: var(--accent); }
 
 /* スナップ中のセクション */
 html[data-snap="on"],
@@ -120,7 +316,7 @@ html[data-snap="on"] .stage-panel {
     pointer-events: auto;
     animation: none;
     scrollbar-width: thin;
-    scrollbar-color: rgba(155, 231, 255, 0.4) transparent;
+    scrollbar-color: var(--accent) transparent;
 }
 
 html[data-snap="on"] .stage-section.is-active .stage-panel > * {
@@ -141,9 +337,8 @@ html[data-snap="on"] .stack-gap { gap: 0.9rem; }
 html[data-snap="on"] .section-heading { margin-bottom: 0.8rem; }
 html[data-snap="on"] .section-heading h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
 html[data-snap="on"] .section-heading p:not(.section-kicker) { margin-top: 0.4rem; }
-/* 短くなったキャッチコピーは大きめに見せる */
-html[data-snap="on"] .hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.9rem); }
-html[data-snap="on"] .hero-actions { margin-top: 1.2rem; }
+html[data-snap="on"] .stage-section.hero { padding-inline: var(--gutter); }
+html[data-snap="on"] .hero .stage-panel { padding: 0.6rem 0.25rem; }
 html[data-snap="on"] .profile-block,
 html[data-snap="on"] .intro-text,
 html[data-snap="on"] .archive-block { margin: 0; }
@@ -186,19 +381,15 @@ html[data-snap="on"] .stage-section[data-side="split"] .closing-line { grid-colu
 html[data-snap="on"] .stage-section[data-side="split"] .visitor-counter { grid-column: 2; grid-row: 3; padding: 0; justify-content: flex-end; }
 html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); }
 
-/* ネームプレート */
-.nameplate {
-    margin-top: 1.4rem;
-    padding: 0.9rem 1.1rem;
-    border-radius: var(--radius);
-    max-width: 26rem;
-}
+/* About のプロフィール内にレベルとスキルバーをまとめる */
+.profile-block > div { min-width: 0; }
+.nameplate { margin-bottom: 0.65rem; }
 .nameplate:empty { display: none; }
 .nameplate > * { position: relative; z-index: 1; }
-.nameplate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.nameplate-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem; }
 .nameplate-level { color: var(--accent); font: 700 0.85rem var(--font-mono); }
 .nameplate-meta { color: var(--text-secondary); font-size: 0.82rem; margin: 0.2rem 0 0.6rem; white-space: pre-wrap; }
-.nameplate-stats { display: grid; gap: 0.35rem; }
+.nameplate-stats { display: grid; gap: 0.2rem; }
 .nameplate-stats div { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; font: 500 0.72rem/1.5 var(--font-mono); letter-spacing: 0.06em; }
 .nameplate-stats i { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) calc(var(--value) * 100%), rgba(255, 255, 255, 0.12) 0); }
 
@@ -208,23 +399,27 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     pointer-events: auto;
     cursor: pointer;
     border: 1px solid var(--line-soft);
-    background: rgba(8, 28, 48, 0.55);
-    border-radius: 999px;
-    padding: 0.3rem 0.7rem;
-    font-size: 0.75rem;
+    background: var(--bg-glass);
+    border-radius: 0;
+    padding: 0.35rem 0.8rem;
+    min-height: 2.4rem;
+    min-width: 2.4rem;
+    font: 700 0.83rem/1.4 var(--font-heading);
     white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
 }
 .stage-ui button:hover,
 .stage-ui button[aria-pressed="true"],
-.stage-ui button[aria-expanded="true"] { background: rgba(120, 210, 255, 0.3); border-color: var(--accent); }
+.stage-ui button[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
 .stage-ui [hidden] { display: none !important; }
 
 .stage-hud {
     position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: var(--radius-sm);
+    left: var(--gutter);
+    bottom: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     pointer-events: auto;
 }
 .hud-readout {
@@ -232,15 +427,18 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     z-index: 1;
     display: flex;
     gap: 0.8rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.35rem;
     font: 700 0.7rem/1.4 var(--font-mono);
-    color: var(--accent);
+    color: var(--text-secondary);
+    text-shadow: 0 1px 4px #000;
     letter-spacing: 0.06em;
 }
-.hud-buttons { position: relative; z-index: 1; display: flex; gap: 0.35rem; }
+#hud-depth { color: var(--accent); }
+.hud-buttons { display: flex; gap: 0.2rem; }
+.hud-buttons button:not(#hud-motion) { padding-inline: 0; font-size: 1rem; }
 
-.stage-dock { position: absolute; right: 1rem; bottom: 1rem; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 0.5rem; }
-.dock-buttons { display: flex; gap: 0.35rem; }
+.stage-dock { position: absolute; right: var(--gutter); bottom: 1.4rem; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 0.5rem; z-index: 1; }
+.dock-buttons { display: flex; gap: 0.2rem; }
 .dock-panel {
     display: flex;
     flex-wrap: wrap;
@@ -252,24 +450,25 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     border-radius: var(--radius-sm);
     pointer-events: auto;
     touch-action: pan-y;
-    background: rgba(6, 24, 42, 0.75);
+    background: var(--ink);
 }
 .dock-panel button { position: relative; z-index: 1; }
 
 .stage-dialog {
     position: absolute;
     /* 寄った構図で体を隠しすぎないよう下端に寄せる */
-    bottom: 2.4rem;
+    bottom: 4.5rem;
     left: 72%;
     width: min(22rem, 30vw);
     transform: translateX(-50%);
     padding: 0.7rem 1rem;
     border-radius: var(--radius-sm);
-    background: rgba(6, 24, 42, 0.7);
+    background: var(--bg-glass);
+    border-left: 3px solid var(--accent);
     font-size: 0.9rem;
 }
 .stage-page[data-side="right"] .stage-dialog { left: 26%; bottom: 6.6rem; }
-.stage-page[data-side="split"] .stage-dialog { left: 50%; }
+.stage-page[data-side="split"] .stage-dialog { left: 50%; bottom: 3.5rem; }
 .stage-dialog > * { position: relative; z-index: 1; }
 .dialog-name { color: var(--accent); font: 700 0.72rem/1.6 var(--font-mono); letter-spacing: 0.06em; }
 .dialog-name::before { content: "> "; }
@@ -290,7 +489,7 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
 
 .stage-hint {
     position: absolute;
-    bottom: 0.9rem;
+    bottom: 1.9rem;
     left: 50%;
     transform: translateX(-50%);
     font-size: 0.72rem;
@@ -321,10 +520,21 @@ html[data-snap="on"] .visitor-counter .counter-image { width: min(300px, 100%); 
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0;
 }
-.stage-ui .stage-dots button { width: 0.55rem; height: 0.55rem; padding: 0; background: rgba(255, 255, 255, 0.25); }
-.stage-ui .stage-dots button[aria-current="true"] { background: var(--accent); height: 1.3rem; }
+/* 目盛りの見た目より広いクリック領域を確保する */
+.stage-ui .stage-dots button { min-width: 2rem; min-height: 2rem; padding: 0; background: transparent; border: none; }
+.stage-dots button::before {
+    content: "";
+    display: block;
+    width: 0.75rem;
+    height: 3px;
+    margin-left: auto;
+    background: var(--text-primary);
+    box-shadow: 0 1px 3px #0008;
+    transition: width 0.2s ease;
+}
+.stage-dots button:is([aria-current="true"], :hover)::before { width: 1.75rem; background: var(--accent); }
 
 html[data-snap="on"] body { cursor: grab; }
 html[data-snap="on"] body.is-dragging { cursor: grabbing; user-select: none; }
@@ -345,18 +555,20 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
 
 @media (max-width: 1100px) {
     .stage-hint { display: none; }
+    /* 操作ヒントの空いた場所へセリフを下げてカードと分離する */
+    .stage-page[data-side="split"] .stage-dialog { bottom: 0.8rem; font-size: 0.8rem; }
 }
 
 @media (max-width: 800px) {
-    html[data-snap="on"] .stage-page[data-side] .stage-vignette { background: linear-gradient(0deg, rgba(3,16,29,.42), transparent 60%); }
-    .archive-index { font-size: .64rem; margin-bottom: .55rem; }
-    .stage-page { --hud-space: 4.6rem; }
-    .stage-page .nav-float { gap: 0.3rem; padding: 0.3rem; }
+    html[data-snap="on"] .stage-page[data-side] .stage-vignette { background: linear-gradient(0deg, var(--ink) 3%, transparent 65%); }
+    .stage-page { --hud-space: 4.5rem; --gutter: 5vw; }
+    .stage-page .nav-float { gap: 0.15rem; padding: 0.5rem var(--gutter) 0.25rem; justify-content: space-between; }
+    .stage-page .wordmark { font-size: 1rem; }
     .stage-page .nav-links { justify-content: space-between; gap: 0; }
-    .stage-page .nav-link { padding: 0.25rem 0.3rem; font-size: 0.7rem; }
-    .stage-page .social-link,
-    .stage-page .quality-toggle { height: 1.8rem; }
-    .stage-page .social-link { width: 1.8rem; }
+    .stage-page .nav-link { padding: 0.38rem 0; font-size: clamp(0.7rem, 3.2vw, 0.85rem); }
+    .stage-page .nav-tools { gap: 0; }
+    .stage-page .nav-tools .social-link { width: 1.9rem; height: 1.9rem; }
+    .stage-page .quality-toggle { margin-left: 0.3rem; height: 1.9rem; padding-inline: 0.5rem; }
 
     html[data-snap="on"] .stage-section {
         align-items: flex-end;
@@ -373,16 +585,39 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
         overflow-y: auto;
         pointer-events: auto;
         border-radius: var(--radius);
-        background: rgba(4, 20, 34, 0.62);
+        background: rgb(4 25 44 / 78%);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
     }
     html[data-snap="on"] .stage-panel.stack-gap { display: flex; }
-    html[data-snap="on"] .stage-section[data-side="split"] .contact-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.6rem; }
+    html[data-snap="on"] .stage-section[data-side="split"] .contact-info-grid { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); column-gap: 0.6rem; }
     html[data-snap="on"] .stage-section[data-side="split"] .closing-line { margin: 0.8rem 0; }
     html[data-snap="on"] .stage-section[data-side="split"] .visitor-counter { justify-content: center; }
-    html[data-snap="on"] .hero h1 { font-size: 2rem; }
-    html[data-snap="on"] .lede { margin-top: 0.5rem; font-size: 0.85rem; }
+    /* 縦長画面では顔の下に名前とリンクをまとめる */
+    .stage-page .hero::before {
+        inset: 0;
+        transform: none;
+        background: linear-gradient(transparent 34%, #04192ce6 59%, var(--ink) 90%);
+        border: 0;
+        box-shadow: none;
+    }
+    .stage-page .hero::after { display: none; }
+    .stage-page .hero { padding-bottom: var(--hud-space); }
+    .stage-page .hero-copy,
+    html[data-snap="on"] .hero .stage-panel {
+        width: 100%;
+        background: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        padding: 0.4rem 0.2rem;
+    }
+    .hero-role { font-size: clamp(0.75rem, 3.2vw, 0.9rem); }
+    .stage-page .hero h1 { font-size: min(26vw, 13dvh, 9rem); }
+    .hero-handle { font-size: clamp(0.75rem, 3.1vw, 1rem); }
+    .stage-page .hero .lede { margin-top: 1.8dvh; font-size: min(5.2vw, 1.65rem); }
+    .stage-page .hero .hero-actions { margin-top: 2.2dvh; }
+    .stage-page .hero-actions .btn { min-height: 2.75rem; font-size: clamp(0.8rem, 3.6vw, 1rem); }
+    .stage-page .hero-actions .btn-primary { padding-inline: 1.1em; }
     html[data-snap="on"] .section-heading h2 { font-size: 1.5rem; }
     html[data-snap="on"] .card-grid,
     html[data-snap="on"] .archive-grid { grid-template-columns: 1fr; }
@@ -390,17 +625,20 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
     html[data-snap="on"] .stage-panel article h3 { font-size: 1.15rem; }
     html[data-snap="on"] .stage-panel :is(.focus-card, .interest-card, .skill-category) h3 { font-size: 0.95rem; }
     html[data-snap="on"] .btn { min-height: 2.2rem; font-size: 0.85rem; }
-    .nameplate { margin-top: 0.8rem; max-width: none; padding: 0.6rem 0.8rem; }
+    html[data-snap="on"] .profile-block { grid-template-columns: 3.5rem 1fr; gap: 0.7rem; }
+    html[data-snap="on"] .profile-image { width: 3.5rem; height: 3.5rem; }
+    .stage-page .nameplate .profile-name { font-size: clamp(0.95rem, 4.3vw, 1.25rem); }
+    .stage-page .profile-block .social-links { gap: 0.4rem; }
 
     .stage-figure,
     .stage-page[data-side] .stage-figure { left: 50%; top: 30%; height: 34dvh; }
     .stage-loading,
     .stage-page[data-side] .stage-loading { left: 50%; top: 44dvh; }
 
-    .stage-hud { left: 0.4rem; bottom: 0.4rem; padding: 0.35rem 0.45rem; }
+    .stage-hud { bottom: 0.6rem; }
     .hud-readout { gap: 0.4rem; font-size: 0.58rem; margin-bottom: 0.25rem; }
     #hud-depth { display: none; }
-    .stage-ui button { padding: 0.25rem 0.5rem; font-size: 0.68rem; }
+    .stage-ui button { min-width: 2.2rem; min-height: 2.2rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .hud-buttons { gap: 0.2rem; }
     .stage-dock { right: 0.4rem; top: 6.4rem; bottom: auto; flex-direction: column; }
     .dock-buttons { flex-direction: column; align-items: stretch; }
@@ -409,4 +647,13 @@ html[data-snap="off"] .hud-buttons button:not(#hud-motion) { display: none; }
     /* 顔に重ならないよう本文パネルのすぐ上に置く */
     .stage-page[data-side] .stage-dialog { left: 50%; top: auto; bottom: calc(var(--hud-space) + 44dvh + 0.4rem); transform: translateX(-50%); width: min(20rem, calc(100% - 1.2rem)); padding: 0.4rem 0.7rem; font-size: 0.75rem; }
     .stage-dots { display: none; }
+}
+
+@media (max-width: 800px) and (max-height: 560px) {
+    /* 横向きでは左右に振り分け、短い画面でも本文をスクロール可能にする */
+    html[data-snap="on"] .stage-section { padding-top: 5.25rem; }
+    html[data-snap="on"] .stage-section .stage-panel { max-height: 100%; }
+    html[data-snap="on"] .hero .stage-panel { width: 60%; background: var(--bg-glass); }
+    .stage-page .hero .lede { font-size: 1rem; }
+    .stage-page[data-side] .stage-dialog { display: none; }
 }

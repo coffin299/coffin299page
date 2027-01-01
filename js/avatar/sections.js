@@ -25,7 +25,7 @@ export const SECTIONS = {
         camera: { yaw: 14, pitch: 4, distance: 1.75, target: 0.93, x: 0.5 },
         cameraWork: { duration: 1.3, idle: "drift" },
         motion: { enter: null, loop: "idle" },
-        expression: "neutral",
+        expression: "gentle",
         depth: 0.08,
         line: "ようこそ海底へ。足元のバグに気をつけてね。"
     },

@@ -77,7 +77,8 @@ html[data-float="on"] .is-float .stage-panel .profile-block.float-item {
     padding: 0.7rem 1rem;
     font-size: 0.86rem;
     line-height: 1.55;
-    background: rgba(6, 26, 46, 0.5);
+    background: var(--bg-glass);
+    border-left: 3px solid var(--line);
 }
 
 /* アバター側の余白を広げ、文字やリンクが隠れにくくする */
@@ -88,6 +89,7 @@ html[data-float="on"] .is-float .float-col[data-col="right"] article.float-item:
 html[data-float="on"] .is-float .float-col[data-col="left"] :is(.section-heading, .intro-text).float-item { padding-right: 1.5rem; }
 
 html[data-float="on"] .is-float article.float-item:hover {
+    border-left-color: var(--accent);
     transform: perspective(1100px) translate3d(calc(var(--push) * var(--dir) - 1rem * var(--dir)), -4px, 30px);
 }
 

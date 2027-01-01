@@ -33,7 +33,10 @@ function renderProfile() {
     plate.innerHTML = "";
     const head = document.createElement("div");
     head.className = "nameplate-head";
-    const name = document.createElement("strong");
+    // About 内のプロフィール名をカードの見出しとして残す
+    const name = document.createElement("h3");
+    // 静的な見出しと同じ書体を適用する
+    name.className = "profile-name";
     name.textContent = PROFILE.name;
     const level = document.createElement("span");
     level.className = "nameplate-level";

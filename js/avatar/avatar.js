@@ -95,6 +95,8 @@ export function createAvatar(loaded) {
             lift = shot.def.air ? Math.sin(k * Math.PI) * shot.def.air : 0;
         } else {
             sampleClip(loop.clip, loopTime, true, frame);
+            // 待機中だけ姿勢を整え、単発モーションと同じ補間処理に渡す
+            loop.pose?.(frame, loopTime);
             lift = 0;
         }
         fade = Math.min(1, fade + dt / fadeTime);
